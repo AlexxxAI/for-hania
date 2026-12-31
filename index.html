@@ -226,6 +226,7 @@ const MELT = 15.5;
 const RIDE = 'I’d find you in every life.';
 const MEMORY = 'And that little wish…';
 const PLAY_GRACE = 10;
+const PLAY_EXTRA = 6; // касания продлевают сцену не больше чем на столько секунд
 const SCENES = [
   { shape: 'taxi', text: 'Hania…', tint: [.13, .04, .18] },
   { shape: 'taxi', text: 'Remember our first hello?', time: 8, hint: '‹ swipe here ›', tint: [.12, .05, .08] },
@@ -1115,7 +1116,7 @@ let yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, sway = .15, beatPhase = 0;
 let holding = false, charge = 0, held = 0, hush = 0;
 let tint = [...SCENES[0].tint];
 let bursts = [], nextFire = 0, barrage = 0, celebrated = false;
-let reading = 0, playUntil = 0;
+let reading = 0, playUntil = 0, snowWait = 0;
 const canPlayWithScene = () => index > 0 && !SCENES[index].hold && !SCENES[index].finale;
 function linger() {
   if (!canPlayWithScene()) return;
@@ -1176,7 +1177,7 @@ function go(next, power = 1.1) {
   prog = 0;
   blast = power;
   dur = SCENES[next].write ? 8.1 : to === shapes.snow ? 2.6 : 3.6;
-  playUntil = 0;
+  playUntil = snowWait = 0;
   hint.classList.toggle('play', !!SCENES[next].hint);
   if (from === to) prog = 1;
   if (next === FINALE) {
@@ -1216,9 +1217,10 @@ function holdBreath(dt) {
 function direct(dt) {
   const scene = SCENES[index];
   // Движение частиц не останавливается. Готовое имя ждёт, пока палец отпустят.
-  const playing = !!drag || time < playUntil;
-  const keepSnow = to === shapes.snow && playing && age >= dotTime + 1 && age < MELT;
-  if (!keepSnow) age += dt;
+  const playing = !!drag || (time < playUntil && age < scene.time + PLAY_EXTRA);
+  const keepSnow = to === shapes.snow && playing && age >= dotTime + 1 && age < MELT && (drag || snowWait < PLAY_EXTRA);
+  if (keepSnow) snowWait += dt;
+  else age += dt;
   ageFrom += dt;
   if (prog < 1) prog = Math.min(1, prog + dt / dur);
   const lines = linesOf(scene);
@@ -1560,8 +1562,7 @@ addEventListener('pointermove', (e) => {
   moved = true;
   if (drag.nav) {
     if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId);
-    if (holding) { holding = false; held = charge = 0; }
-    return;
+    return; // сердце держится, даже если палец немного съехал
   }
   if (!SCENES[index].spin) return;
   const k = Math.PI * 1.15 / Math.min(W, H, 700);
@@ -1584,6 +1585,7 @@ const drop = (e) => {
   if (e.timeStamp - drag.t > 90) vYaw = vPitch = 0; // палец остановился перед отпусканием
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   const swipe = drag.nav && drag.scene === index && e.type === 'pointerup'
+    && (!SCENES[index].hold || held < .6) // на сердце листает только быстрый свайп
     && Math.abs(dx) >= clamp(W * .15, 50, 100) && Math.abs(dx) > Math.abs(dy) * 1.6;
   drag = null;
   if (swipe) {
