@@ -95,8 +95,6 @@
   #end.on { opacity: 1; visibility: visible; }
   #end.on > * { pointer-events: auto; }
   #again { min-height: 44px; padding: 0 22px; font-size: 25px; text-shadow: 0 0 16px rgba(255, 110, 170, .9); }
-  #credit { width: fit-content; margin: 2px auto 0; font: 400 11px/1.5 system-ui, sans-serif; color: rgba(255, 225, 235, .55); }
-  #credit a { color: inherit; }
   #stage:focus-visible, button:focus-visible { outline: 2px solid #ffb3cf; outline-offset: -4px; }
   #plain { display: none; }
   .no-gl #plain {
@@ -134,8 +132,8 @@
 </div>
 <div id="end">
   <button id="again" type="button">Again</button>
-  <p id="credit">Music: <a href="https://www.scottbuckley.com.au/library/moonlight" target="_blank" rel="noopener">“Moonlight” by Scott Buckley</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, shortened</p>
 </div>
+<!-- Music: "Moonlight" by Scott Buckley, CC BY 4.0, shortened. See credits.txt -->
 <audio id="music" loop preload="auto" playsinline></audio>
 
 <script>
