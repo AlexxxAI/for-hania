@@ -94,7 +94,34 @@
   }
   #end.on { opacity: 1; visibility: visible; }
   #end.on > * { pointer-events: auto; }
-  #again { min-height: 44px; padding: 0 22px; font-size: 25px; text-shadow: 0 0 16px rgba(255, 110, 170, .9); }
+  #gift { animation: breathe 2.4s ease-in-out infinite; }
+  #letter {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    align-content: safe center;
+    justify-items: center;
+    gap: .7em;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 30px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    overflow-y: auto;
+    text-align: center;
+    font-size: clamp(24px, min(7.2vw, 7.4vh), 38px);
+    line-height: 1.32;
+    color: #ffe9d2;
+    text-shadow: 0 0 18px rgba(255, 130, 175, .6);
+    background: rgba(12, 6, 22, .84);
+    cursor: pointer;
+    outline: none;
+    transition: opacity .9s ease;
+  }
+  #letter[hidden] { display: none; }
+  #letter p { margin: 0; max-width: 17em; text-wrap: balance; animation: rise 1.4s ease both; }
+  #letter p:nth-child(2) { animation-delay: 1.3s; }
+  #letter p:last-child { margin-top: .4em; color: #ff9fc6; animation-delay: 2.7s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(.5em); } }
+  .reading #line, .reading #end, .reading #hint { opacity: 0; pointer-events: none; }
+  .reading #end * { pointer-events: none; }
+  #gift, #again { min-height: 44px; padding: 0 22px; font-size: 25px; text-shadow: 0 0 16px rgba(255, 110, 170, .9); }
   #stage:focus-visible, button:focus-visible { outline: 2px solid #ffb3cf; outline-offset: -4px; }
   #plain { display: none; }
   .no-gl #plain {
@@ -109,16 +136,17 @@
     color: #ff9fc4;
     text-shadow: 0 0 30px #ff5c9a;
   }
+  .no-gl #plain em { display: block; max-width: 17em; margin: .5em auto 0; padding: 0 20px; font-size: 24px; font-style: normal; color: #ffe3c4; }
   .no-gl #plain small { font-size: 42px; color: #ffe3c4; }
   .no-gl canvas, .no-gl #line, .no-gl #hint { display: none; }
   @media (max-height: 480px) { /* телефон боком: отсчёт в одну строку, кнопка в углу */
     #line br { display: none; }
     #line .clock { margin-left: .3em; }
-    #again { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: -4px; }
+    #gift, #again { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: -4px; }
     #hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 5vh); }
   }
   @media (prefers-reduced-motion: reduce) {
-    #hint span { animation: none; }
+    #hint span, #gift, #letter p { animation: none; }
     #line .w { transform: none; filter: none; }
   }
 </style>
@@ -131,9 +159,11 @@
   <div id="plain"></div>
 </div>
 <div id="end">
-  <button id="again" type="button">Again</button>
+  <button id="gift" type="button">one last thing</button>
+  <button id="again" type="button" hidden>Again</button>
 </div>
 <!-- Music: "Moonlight" by Scott Buckley, CC BY 4.0, shortened. See credits.txt -->
+<div id="letter" role="dialog" aria-modal="true" aria-label="Letter" tabindex="-1" hidden></div>
 <audio id="music" loop preload="auto" playsinline></audio>
 
 <script>
@@ -149,23 +179,31 @@ const MUSIC = 'music.mp3';
 const COLORS = {
   violet: '#8d6bff', rose: '#ff2d78', pink: '#ff8abb', gold: '#ffc861', cream: '#ffe6bd', leaf: '#4fcf96',
 };
+const LETTER = ['Of everything this year gave me, you are what I want to keep.', 'Whatever 2027 brings, I want to live it with you.'];
+const SIGN = 'Yours, Alex';
+const MELT = 9; // на какой секунде сцены начинает таять имя на снегу
 // shape: фигура, time: сколько секунд держится, tint: оттенок неба
+// text: фраза, функция или список [секунда, фраза], write: имя пишется слева направо
 const SCENES = [
   { shape: 'sky', text: 'Hania, this one is for you', tint: [.05, .02, .07] },
-  { shape: 'old', text: () => clock() < MIDNIGHT ? 'Before this year ends…' : 'Before we say goodbye to it…', time: 8.5, tint: [.2, .05, .13] },
-  { shape: 'galaxy', text: 'So many days. My favourite ones had you in them.', time: 11.5, tint: [.09, .05, .24] },
-  { shape: 'rose', text: 'You make ordinary things bloom.', time: 12, tint: [.24, .03, .1] },
-  { shape: 'moon', text: 'And when it gets dark, you are my light.', time: 11.5, tint: [.05, .08, .2] },
-  { shape: 'infinity', text: 'I’d choose you again. Every time.', time: 11, tint: [.17, .05, .2] },
-  { shape: 'heart', text: 'Hold my heart.', hold: true, time: 15, tint: [.24, .045, .13] },
-  { shape: 'name', text: LOVE, big: true, time: 11.5, tint: [.26, .06, .14] },
+  { shape: 'old', text: () => clock() < MIDNIGHT ? 'Before this year ends…' : 'Before we say goodbye to it…', time: 6, tint: [.2, .05, .13] },
+  { shape: 'galaxy', text: 'So many days. My favourite ones had you in them.', time: 9.5, tint: [.09, .05, .24] },
+  { shape: 'rose', text: 'You make ordinary things bloom.', time: 9, tint: [.24, .03, .1] },
+  { shape: 'moon', text: 'And when it gets dark, you are my light.', time: 9, tint: [.05, .08, .2] },
+  { shape: 'infinity', text: 'I’d choose you again. Every time.', time: 8, tint: [.17, .05, .2] },
+  {
+    shape: 'snow', write: .55, time: MELT + 4.5, tint: [.07, .11, .2],
+    text: [[0, 'You asked me to write your name in the snow. I did.'], [MELT, 'But snow melts…']],
+  },
+  { shape: 'heart', text: 'Hold my heart.', hold: true, time: 12, tint: [.24, .045, .13] },
+  { shape: 'name', write: 1, text: [[0, 'So this time I wrote it in the stars.'], [8.2, LOVE, 'big']], time: 13, tint: [.26, .06, .14] },
   { shape: 'new', finale: true, tint: [.13, .05, .17] },
 ];
 // ─────────────────────────────────────────────────────────────
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('gl'), line = $('line'), hint = $('hint');
-const music = $('music'), end = $('end');
+const music = $('music'), end = $('end'), letter = $('letter'), gift = $('gift'), again = $('again');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(screen.width, screen.height) < 700;
 const COUNT = small ? 9000 : 16000;
@@ -173,7 +211,8 @@ const SNOW = small ? 120 : 200, STARS = small ? 260 : 480, SPARKS = 150;
 const CAM = 6;         // расстояние до камеры
 const MIN_HALF = 1.4;  // половина короткой стороны экрана в единицах сцены
 const FINALE = SCENES.length - 1;
-const KIND = { sky: 0, heart: 1, word: 2, galaxy: 3, rose: 4, moon: 5, infinity: 6 };
+const KIND = { sky: 0, heart: 1, word: 2, galaxy: 3, rose: 4, moon: 5, infinity: 6, snow: 7 };
+const isWord = (s) => s.kind === KIND.word || s.kind === KIND.snow;
 
 let clockShift = 0;
 const clock = () => Date.now() + clockShift;
@@ -182,6 +221,10 @@ const rand = Math.random;
 
 $('plain').textContent = NAME;
 $('plain').append(document.createElement('br'), Object.assign(document.createElement('small'), { textContent: LOVE }));
+for (const text of [...LETTER, SIGN]) {
+  letter.append(Object.assign(document.createElement('p'), { textContent: text }));
+  $('plain').append(Object.assign(document.createElement('em'), { textContent: text }));
+}
 
 // ─── Фигуры. Четвёртое число: цвет в палитре (см. tone в шейдере) ─
 function points(fn) {
@@ -317,6 +360,8 @@ function makeWords() {
   shapes.old = { kind: KIND.word, ...makeWord(OLD_YEAR, .3) };
   shapes.name = { kind: KIND.word, ...makeWord(NAME, .13) };
   shapes.new = { kind: KIND.word, ...makeWord(NEW_YEAR, .26) };
+  shapes.snow = { kind: KIND.snow, ...makeWord(NAME, .1) };
+  for (let i = 3; i < COUNT * 4; i += 4) shapes.snow.data[i] = 4; // белый, см. tone
 }
 makeWords();
 
@@ -324,7 +369,7 @@ makeWords();
 const VS = `
 precision highp float;
 attribute vec4 aA, aB, aR;
-uniform float uT, uTime, uKindA, uKindB, uAgeA, uAgeB, uBeat, uCharge, uBlast, uPx, uMotion, uGlow, uMaxPt, uGain;
+uniform float uT, uTime, uKindA, uKindB, uAgeA, uAgeB, uBeat, uCharge, uBlast, uWrite, uFly, uPx, uMotion, uGlow, uMaxPt, uGain;
 uniform vec3 uScaleA, uScaleB, uTouch;
 uniform vec2 uLift, uF;
 uniform mat3 uRot;
@@ -333,6 +378,7 @@ varying vec3 vCol;
 varying float vA;
 
 vec3 tone(float t) {
+  if (t > 3.5) return vec3(.8, .9, 1.);
   if (t > 2.5) return uPal[5];
   if (t < 0.) return mix(uPal[1], uPal[0], -t);
   if (t < .5) return mix(uPal[1], uPal[2], t * 2.);
@@ -404,7 +450,8 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
   } else if (kind < 3.5) { // галактика
     float a = p.y + age * uMotion * (.16 + .05 / (p.x + .25)) + 1.;
     q = vec3(p.x * cos(a), p.z, p.x * sin(a)) * scale;
-    q = uRot * tilt(q, .92);
+    q = uRot * tilt(q, .92 - .2 * uMotion * smoothstep(0., 9., age));
+    q *= 1. + .3 * uMotion * smoothstep(0., 10., age); // камера приближается
     size = .015 + .028 * z2 * aR.w;
     alpha = .6 + .3 * sin(uTime * (.8 + aR.x * 2.) + aR.y * 40.);
   } else if (kind < 4.5) { // роза
@@ -436,6 +483,15 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
       q *= .82 * scale;
       size = .025 + .012 * z2;
     }
+  } else if (kind > 6.5) { // имя на снегу: появляется, потом тает
+    q *= scale;
+    q = uRot * q;
+    size = .02 + .02 * z2;
+    alpha = .4 + .16 * sin(uTime * (.8 + aR.w * 1.6) + aR.x * 6.3);
+    float m = clamp((age - ${MELT.toFixed(1)} - aR.x * 2.4) / 2.6, 0., 1.);
+    q.y -= m * m * (.35 + 1.2 * aR.z);
+    q.x += m * .05 * sin(aR.y * 40. + q.y * 5.);
+    alpha *= 1. - .88 * m;
   } else { // бесконечность
     float u = p.x + age * .035 * uMotion;
     float t = u * 6.28319;
@@ -456,24 +512,42 @@ void main() {
   float sa, sb, aa, ab;
   vec3 a = place(aA, uKindA, uScaleA, uLift.x, uAgeA, sa, aa);
   vec3 b = place(aB, uKindB, uScaleB, uLift.y, uAgeB, sb, ab);
-  float l = clamp((uT - aR.y * .42) / .58, 0., 1.);
+  float write = step(.01, uWrite);
+  float wait = mix(aR.y * .42, .24 + (aB.x * .5 + .5) * .5 + aR.y * .05, write);
+  float l = clamp((uT - wait) / mix(.58, .2, write), 0., 1.);
+  float line = l;
   l = l * l * l * (l * (l * 6. - 15.) + 10.);
-  float mid = sin(3.14159 * l) * uMotion;
+  float mid = sin(3.14159 * l) * uMotion * (1. - write);
+  vec3 dir = vec3(aR.x, aR.w, aR.z) - .5;
+
+  // пролёт сквозь галактику: она проносится мимо камеры
+  float fly = uFly * uMotion * smoothstep(0., .75, uT);
+  a.z += fly * (5.5 + 3. * aR.z);
+  // перед тем как писать имя, частицы разлетаются по небу
+  float burst = write * uMotion * (1. - pow(1. - clamp(uT / .34, 0., 1.), 3.));
+  a = mix(a, a * .5 + dir * vec3(3.4, 5.2, 2.2), burst * uWrite);
+  aa *= 1. - burst * (.35 + .4 * sin(uTime * 3. + aR.x * 40.) * aR.w);
 
   vec3 p = mix(a, b, l);
   float an = mid * (.5 + aR.z * 1.3);
   p.xz = mat2(cos(an), sin(an), -sin(an), cos(an)) * p.xz;
-  p += vec3(aR.x - .5, aR.w - .5, aR.z - .5) * mid * uBlast;
+  p += dir * mid * uBlast;
 
   // частицы расступаются под пальцем
   vec2 away = p.xy - uTouch.xy;
   float near = exp(-dot(away, away) * 9.) * uTouch.z * uMotion;
   p.xy += normalize(away + .0001) * near * (.12 + .3 * aR.w);
 
-  float depth = max(.6, ${CAM}. - p.z);
+  float away3 = ${CAM}. - p.z;
+  float depth = max(.6, away3);
   gl_Position = vec4(p.xy * uF, 0., depth);
   float size = mix(sa, sb, l) * uPx * ${CAM}. / depth;
   float alpha = max(0., mix(aa, ab, l)) + mid * .12;
+  alpha *= smoothstep(.5, 2.4, away3); // у самой камеры точки гаснут
+  // кромка, где имя ещё пишется, светится ярче
+  float pen = write * smoothstep(.55, .85, line) * (1. - smoothstep(.93, 1., line));
+  alpha *= 1. - pen * .25;
+  size *= 1. - pen * .15;
   vCol = mix(tone(aA.w), tone(aB.w), l);
   vCol = mix(vCol, vec3(1.), .04 + .4 * step(.93, aR.z));
   if (uGlow > .5) {
@@ -673,8 +747,8 @@ function resize() {
 
 function metrics(s) {
   if (s.kind === KIND.sky) return { scale: [halfW, halfH, 1.6], lift: 0, bottom: 0 };
-  if (s.kind === KIND.word) {
-    const k = Math.min(halfW * (s === shapes.name ? .86 : .78), halfH * .46 / s.ratio);
+  if (isWord(s)) {
+    const k = Math.min(halfW * (s === shapes.name || s === shapes.snow ? .86 : .78), halfH * .46 / s.ratio);
     const up = Math.max(lift * .9, k * s.ratio * .5);
     return { scale: [k, k, k], lift: up, bottom: up - k * s.ratio };
   }
@@ -691,7 +765,7 @@ function layoutLine() {
 
 // ─── Режиссёр ────────────────────────────────────────────────
 let index = 0, from = shapes.sky, to = shapes.sky;
-let prog = 1, dur = 3, blast = 1.1, age = 0, ageFrom = 0, want = false, textOn = false;
+let prog = 1, dur = 3, blast = 1.1, age = 0, ageFrom = 0, want = false, textOn = false, textStep = 0;
 let time = 0, last = 0, raf = 0, lost = false;
 let yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, sway = .15, beatPhase = 0;
 let holding = false, charge = 0, held = 0;
@@ -716,15 +790,18 @@ function words(text) {
   return out;
 }
 
+const linesOf = (scene) => Array.isArray(scene.text) ? scene.text : [[0, scene.text]];
+
 function showLine(scene) {
-  line.className = scene.big ? 'big' : '';
+  const [, text, big] = linesOf(scene)[textStep];
+  line.className = big ? 'big' : '';
   line.setAttribute('aria-live', scene.finale ? 'off' : 'polite');
   clockText = '';
   if (scene.finale) {
     line.replaceChildren();
     updateClock();
   } else {
-    line.replaceChildren(words(typeof scene.text === 'function' ? scene.text() : scene.text));
+    line.replaceChildren(words(typeof text === 'function' ? text() : text));
   }
   layoutLine();
   void line.offsetWidth; // чтобы появление слов проигралось заново
@@ -739,8 +816,9 @@ function go(next, power = 1.1) {
   age = 0;
   prog = 0;
   blast = power;
-  dur = next === 1 ? 3.2 : 2.8;
+  dur = SCENES[next].write ? 5 : next === 1 ? 3 : 2.5;
   want = textOn = holding = false;
+  textStep = 0;
   charge = held = 0;
   line.classList.remove('on');
   end.classList.remove('on');
@@ -749,8 +827,8 @@ function go(next, power = 1.1) {
 }
 
 function release() { // сердце взрывается и становится именем
-  go(index + 1, 4.2);
-  dur = 3.4;
+  go(index + 1);
+  boom();
 }
 
 function direct(dt) {
@@ -759,9 +837,15 @@ function direct(dt) {
   ageFrom += dt;
   if (prog < 1) prog = Math.min(1, prog + dt / dur * (want ? 2.6 : 1));
 
-  if (!textOn && prog > (index ? .62 : .3) && (index || age > .8)) {
+  if (!textOn && prog > (scene.write ? .5 : index ? .62 : .3) && (index || age > .8)) {
     textOn = true;
     showLine(scene);
+  }
+  const nextLine = linesOf(scene)[textStep + 1];
+  if (textOn && nextLine) {
+    if (want && prog === 1) { want = false; age = Math.max(age, nextLine[0] - .5); } // касание переводит к следующей фразе
+    if (age > nextLine[0] - .5) line.classList.remove('on');
+    if (age > nextLine[0]) { textStep++; showLine(scene); }
   }
   if (index === 0) {
     if (age > 3.2 && !hint.classList.contains('on')) setHint('tap');
@@ -770,7 +854,7 @@ function direct(dt) {
   if (scene.hold) {
     if (holding) held += dt;
     charge = clamp(charge + (holding && held > .25 ? dt / 2.5 : -dt / 1.2), 0, 1);
-    if (prog === 1 && age > 4) setHint(charge >= 1 ? 'now let go' : holding && held > .25 ? 'keep holding' : 'press and hold');
+    if (prog === 1 && age > 3.4) setHint(charge >= 1 ? 'now let go' : holding && held > .25 ? 'keep holding' : 'press and hold');
     if ((charge >= 1 && held > 5.5) || (!holding && age > scene.time)) release();
   } else if (scene.finale) {
     finale(dt);
@@ -792,6 +876,7 @@ function updateClock() {
       void line.offsetWidth;
       line.classList.add('on');
     }
+    if (live) closeLetter(false); // пусть увидит большой салют
     if (!celebrated) { celebrated = true; barrage = live ? 14 : 4; }
     layoutLine();
     return;
@@ -824,7 +909,7 @@ function finale(dt) {
   if (textOn) updateClock();
   if (prog < .8) return;
   if (age > 4) setHint('');
-  if (age > 5) end.classList.add('on');
+  if (age > 7) end.classList.add('on');
   nextFire -= dt;
   barrage = Math.max(0, barrage - dt);
   if (nextFire <= 0) {
@@ -853,12 +938,17 @@ function frame(now) {
 let touchX = 0, touchY = 0, touchK = 0;
 function step(dt) {
   time += dt;
+  const was = beatPhase % 1.35;
   beatPhase += dt * (1 + charge * 1.7);
+  if (SCENES[index].hold && prog > .6) {
+    const now = beatPhase % 1.35;
+    for (const [at, gain] of [[.1, 1], [.36, .7]]) if (was < at && now >= at) thump(gain * (.4 + .6 * charge));
+  }
   direct(dt);
   for (const b of bursts) b.age += dt;
   bursts = bursts.filter((b) => b.age < 2.7);
 
-  const word = to.kind === KIND.word;
+  const word = isWord(to);
   if (!drag) {
     yaw += vYaw * dt;
     pitch += vPitch * dt;
@@ -921,6 +1011,8 @@ function draw() {
   gl.uniform1f(u.uBeat, beat);
   gl.uniform1f(u.uCharge, charge);
   gl.uniform1f(u.uBlast, blast);
+  gl.uniform1f(u.uWrite, SCENES[index].write || 0);
+  gl.uniform1f(u.uFly, from === shapes.galaxy && to !== shapes.galaxy ? 1 : 0);
   gl.uniform1f(u.uPx, px);
   gl.uniform1f(u.uMotion, calm ? 0 : 1);
   gl.uniform1f(u.uMaxPt, maxPoint);
@@ -1033,6 +1125,7 @@ stage.addEventListener('touchstart', (e) => { if (SCENES[index].hold) e.preventD
 
 function tap(x, y) {
   startMusic();
+  wakeAudio();
   if (!gl) return;
   const scene = SCENES[index];
   if (index === 0) go(1);
@@ -1055,7 +1148,29 @@ stage.addEventListener('blur', () => { if (!drag) letGo(); });
 for (const type of ['gesturestart', 'contextmenu', 'dragstart']) {
   document.addEventListener(type, (e) => e.preventDefault());
 }
-$('again').addEventListener('click', () => {
+let openedAt = 0;
+function openLetter() {
+  openedAt = performance.now();
+  letter.hidden = false;
+  document.body.classList.add('reading');
+  letter.focus({ preventScroll: true });
+}
+function closeLetter(read) {
+  if (letter.hidden || (read && performance.now() - openedAt < 1500)) return; // двойное касание не закрывает
+  letter.hidden = true;
+  document.body.classList.remove('reading');
+  if (read) { gift.hidden = true; again.hidden = false; }
+  stage.focus({ preventScroll: true });
+}
+gift.addEventListener('click', () => { startMusic(); openLetter(); });
+letter.addEventListener('click', () => closeLetter(true));
+addEventListener('keydown', (e) => {
+  if (!letter.hidden && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); closeLetter(true); }
+});
+again.addEventListener('click', () => {
+  gift.hidden = false;
+  again.hidden = true;
+  wakeAudio();
   music.currentTime = 0;
   startMusic();
   bursts = [];
@@ -1067,6 +1182,50 @@ $('again').addEventListener('click', () => {
 let musicOn = false, musicOff = false;
 music.addEventListener('error', () => { musicOff = true; });
 music.src = MUSIC;
+
+// Удары сердца и взрыв синтезируем: они должны совпадать с картинкой
+let audio = null;
+function wakeAudio() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch { audio = null; }
+}
+function tone(f0, f1, gain, len, type = 'sine') {
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + len * .6);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + len + .05);
+}
+const canPlay = () => audio && audio.state === 'running';
+function thump(k) {
+  if (!canPlay()) return;
+  tone(95, 46, .5 * k, .3);
+  tone(190, 85, .22 * k, .16, 'triangle'); // без этого динамик телефона удар не передаст
+}
+function boom() {
+  if (!canPlay()) return;
+  tone(130, 34, .6, 1.5);
+  tone(260, 60, .2, .7, 'triangle');
+  const len = 2.6, n = Math.round(audio.sampleRate * len), buf = audio.createBuffer(1, n, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (rand() * 2 - 1) * (1 - i / n) ** 3;
+  const src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
+  band.type = 'bandpass';
+  band.Q.value = .8;
+  band.frequency.setValueAtTime(600, audio.currentTime);
+  band.frequency.exponentialRampToValueAtTime(6500, audio.currentTime + 1.4);
+  g.gain.value = .13;
+  src.buffer = buf;
+  src.connect(band).connect(g).connect(audio.destination);
+  src.start();
+}
 
 function startMusic() { // проверяем сам плеер: iOS может остановить его без нас (звонок, другое приложение)
   if (musicOff || !music.paused) return;
@@ -1080,8 +1239,10 @@ document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(raf);
     raf = 0;
     music.pause();
+    if (audio) audio.suspend().catch(() => {});
   } else {
     if (!raf && gl) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (audio) audio.resume().catch(() => {});
     if (musicOn) music.play().catch(() => { musicOn = false; }); // не вышло: включится при следующем касании
   }
 });
@@ -1098,7 +1259,7 @@ try {
   if (!document.hidden) raf = requestAnimationFrame(frame);
   // Слова пересобираем, когда загрузится рукописный шрифт
   document.fonts.load('700 260px "Dancing Script"', NAME + OLD_YEAR + NEW_YEAR).then(() => {
-    const names = { old: shapes.old, name: shapes.name, new: shapes.new };
+    const names = { old: shapes.old, name: shapes.name, new: shapes.new, snow: shapes.snow };
     makeWords();
     for (const [k, s] of Object.entries(names)) { // сохраняем сами объекты: на них ссылаются from и to
       if (!lost) gl.deleteBuffer(s.buf);
