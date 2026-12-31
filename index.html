@@ -80,32 +80,7 @@
   #hint.on { opacity: 1; }
   #hint span { display: inline-block; animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .35; } }
-  #bars {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    left: calc(env(safe-area-inset-left, 0px) + 12px);
-    right: calc(env(safe-area-inset-right, 0px) + 12px);
-    display: flex;
-    gap: 5px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 1s ease;
-  }
-  #bars.on { opacity: .75; }
-  #bars i { flex: 1; height: 2px; border-radius: 1px; background: rgba(255, 217, 230, .22); overflow: hidden; }
-  #bars b { display: block; height: 100%; background: #ffd9e6; transform: scaleX(0); transform-origin: 0 50%; }
   button { font: inherit; color: #ffd9e6; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-  #sound {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 18px);
-    right: calc(env(safe-area-inset-right, 0px) + 4px);
-    width: 44px;
-    height: 44px;
-    padding: 11px;
-    opacity: .6;
-  }
-  #sound svg { display: block; width: 22px; height: 22px; }
-  #sound[aria-pressed="true"] .waves, #sound[aria-pressed="false"] .cross { display: none; }
   #end {
     position: fixed;
     left: 0;
@@ -137,7 +112,7 @@
     text-shadow: 0 0 30px #ff5c9a;
   }
   .no-gl #plain small { font-size: 42px; color: #ffe3c4; }
-  .no-gl canvas, .no-gl #line, .no-gl #hint, .no-gl #bars { display: none; }
+  .no-gl canvas, .no-gl #line, .no-gl #hint { display: none; }
   @media (max-height: 480px) { /* телефон боком: отсчёт в одну строку, кнопка в углу */
     #line br { display: none; }
     #line .clock { margin-left: .3em; }
@@ -157,14 +132,6 @@
   <p id="hint"><span></span></p>
   <div id="plain"></div>
 </div>
-<div id="bars" aria-hidden="true"></div>
-<button id="sound" type="button" aria-label="Mute music" aria-pressed="false" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>
-    <path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>
-    <path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/>
-  </svg>
-</button>
 <div id="end">
   <button id="again" type="button">Again</button>
   <p id="credit">Music: <a href="https://www.scottbuckley.com.au/library/moonlight" target="_blank" rel="noopener">“Moonlight” by Scott Buckley</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, shortened</p>
@@ -199,8 +166,8 @@ const SCENES = [
 // ─────────────────────────────────────────────────────────────
 
 const $ = (id) => document.getElementById(id);
-const stage = $('stage'), canvas = $('gl'), line = $('line'), hint = $('hint'), bars = $('bars');
-const music = $('music'), sound = $('sound'), end = $('end');
+const stage = $('stage'), canvas = $('gl'), line = $('line'), hint = $('hint');
+const music = $('music'), end = $('end');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(screen.width, screen.height) < 700;
 const COUNT = small ? 9000 : 16000;
@@ -217,11 +184,6 @@ const rand = Math.random;
 
 $('plain').textContent = NAME;
 $('plain').append(document.createElement('br'), Object.assign(document.createElement('small'), { textContent: LOVE }));
-SCENES.slice(1).forEach(() => {
-  const i = document.createElement('i');
-  i.append(document.createElement('b'));
-  bars.append(i);
-});
 
 // ─── Фигуры. Четвёртое число: цвет в палитре (см. tone в шейдере) ─
 function points(fn) {
@@ -785,7 +747,6 @@ function go(next, power = 1.1) {
   line.classList.remove('on');
   end.classList.remove('on');
   setHint('');
-  bars.classList.add('on');
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); // возвращаемся кратчайшим путём
 }
 
@@ -818,10 +779,6 @@ function direct(dt) {
   } else if (prog === 1 && (want || age > scene.time)) {
     go(index + 1);
   }
-  [...bars.children].forEach((el, i) => {
-    const k = i + 1 < index ? 1 : i + 1 > index ? 0 : scene.finale ? 1 : scene.hold ? Math.max(charge, .04) : age / scene.time;
-    el.firstChild.style.transform = `scaleX(${clamp(k, 0, 1).toFixed(3)})`;
-  });
 }
 
 // ─── Финал: отсчёт и салют ───────────────────────────────────
@@ -1109,18 +1066,14 @@ $('again').addEventListener('click', () => {
 
 // ─── Музыка: Safari разрешает звук только из обработчика касания ─
 let musicOn = false, musicOff = false;
-music.addEventListener('error', () => { musicOff = true; sound.hidden = true; });
+music.addEventListener('error', () => { musicOff = true; });
 music.src = MUSIC;
 
 function startMusic() {
   if (musicOn || musicOff) return;
   musicOn = true;
-  music.play().then(() => { sound.hidden = false; }, () => { musicOn = false; });
+  music.play().catch(() => { musicOn = false; });
 }
-sound.addEventListener('click', () => {
-  music.muted = !music.muted;
-  sound.setAttribute('aria-pressed', String(music.muted));
-});
 
 // ─── Запуск ──────────────────────────────────────────────────
 document.addEventListener('visibilitychange', () => {
