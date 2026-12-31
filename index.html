@@ -11,8 +11,16 @@
 <meta name="theme-color" content="#0a0614">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff6fa8' d='M12 21S2 14.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6.500-10 13-10 13z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/dancing-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dancing-script-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Тонкое начертание для фраз, жирное для фигур из частиц */
+  @font-face {
+    font-family: "Dancing Script";
+    src: url("fonts/dancing-script-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
   @font-face {
     font-family: "Dancing Script";
     src: url("fonts/dancing-script-latin-700-normal.woff2") format("woff2");
@@ -28,8 +36,11 @@
     background: #0a0614;
     color: #ffe9d6;
     --script: "Dancing Script", "Snell Roundhand", cursive;
+    /* Текст светится, как частицы: прозрачная середина и мягкий ореол */
+    --ink: rgba(255, 238, 244, .8);
+    --glow: 0 0 1px rgba(255, 255, 255, .5), 0 0 7px rgba(255, 176, 210, .75), 0 0 20px rgba(255, 105, 170, .6), 0 0 48px rgba(170, 90, 255, .5);
     font-family: var(--script);
-    font-weight: 700;
+    font-weight: 400;
     -webkit-text-size-adjust: 100%;
   }
   #stage {
@@ -58,11 +69,11 @@
   #line, #hint { position: absolute; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none; }
   #line {
     padding: 0 24px;
-    font-size: clamp(27px, min(8.2vw, 8.5vh), 50px);
-    line-height: 1.22;
+    font-size: clamp(28px, min(8.6vw, 8.8vh), 52px);
+    line-height: 1.24;
     text-wrap: balance;
-    color: #ffe3c4;
-    text-shadow: 0 0 14px rgba(255, 150, 180, .75), 0 0 44px rgba(255, 90, 150, .55);
+    color: var(--ink);
+    text-shadow: var(--glow);
   }
   #line.big { font-size: clamp(36px, min(11.5vw, 11vh), 78px); }
   #line .w {
@@ -82,22 +93,20 @@
   .countdown {
     display: grid; justify-items: center; gap: .32em;
     font-size: clamp(24px, min(7.6vw, 6.8vh), 43px);
-    color: #ffe6e6df; line-height: 1.18;
-    text-shadow: 0 1px 5px #0b0819, 0 0 18px #ff93bd66;
+    line-height: 1.18;
   }
   .clock {
     display: flex; font-size: 1.35em; font-variant-numeric: lining-nums tabular-nums;
-    color: #ffeacbe8;
   }
   .clock span { width: .56em; }
   .clock .sep { width: .3em; opacity: .75; }
   #line .countdown { animation: rise 1.3s ease both; }
   #hint, .control {
     font-family: var(--script);
-    font-weight: 700;
-    font-size: clamp(23px, 6.9vw, 27px);
-    color: #ffd9e6;
-    text-shadow: 0 0 16px rgba(255, 110, 170, .9);
+    font-weight: 400;
+    font-size: clamp(24px, 7vw, 28px);
+    color: var(--ink);
+    text-shadow: var(--glow);
   }
   #hint {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 8vh);
@@ -139,8 +148,8 @@
     text-align: center;
     font-size: clamp(24px, min(7.2vw, 7.4vh), 38px);
     line-height: 1.32;
-    color: #ffe9d2;
-    text-shadow: 0 0 18px rgba(255, 130, 175, .6);
+    color: rgba(255, 241, 246, .88);
+    text-shadow: var(--glow);
     outline: none;
     cursor: pointer;
     transition: opacity .9s ease;
@@ -1117,7 +1126,8 @@ let yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, sway = .15, beatPhase = 0;
 let holding = false, charge = 0, held = 0, hush = 0;
 let tint = [...SCENES[0].tint];
 let bursts = [], nextFire = 0, barrage = 0, celebrated = false;
-let reading = 0, playUntil = 0, snowWait = 0;
+let reading = 0, playUntil = 0, snowWait = 0, shownAt = 0;
+const seen = new Set(); // сцены, которые уже дочитали
 const canPlayWithScene = () => index > 0 && !SCENES[index].hold && !SCENES[index].finale;
 function linger() {
   if (!canPlayWithScene()) return;
@@ -1143,10 +1153,21 @@ function words(text) {
   return out;
 }
 
+// Листать можно, когда все фразы сцены показаны и на чтение хватило времени.
+// На сердце и в финале свайпа нет, чтобы не пропустить их случайно.
+function isRead() {
+  const lines = linesOf(SCENES[index]);
+  if (!textOn || textStep < lines.length - 1) return false;
+  const [, text, big] = lines[textStep];
+  return age - shownAt > 1.2 + .4 * text.split(' ').length + (big ? 2 : 0);
+}
+const canSwipe = () => !!gl && canPlayWithScene() && (seen.has(index) || isRead());
+
 const linesOf = (scene) => Array.isArray(scene.text) ? scene.text : [[0, scene.text]];
 
 function showLine(scene) {
   const [, text, big] = linesOf(scene)[textStep];
+  shownAt = age;
   line.className = scene.finale ? 'final' : big ? 'big' : '';
   line.setAttribute('aria-live', scene.finale ? 'off' : 'polite');
   if (scene.finale) {
@@ -1161,6 +1182,7 @@ function showLine(scene) {
 }
 
 function go(next, power = 1.1) {
+  if (canPlayWithScene() && isRead()) seen.add(index);
   if (index === FINALE) {
     bursts = [];
     nextFire = barrage = 0;
@@ -1514,7 +1536,7 @@ const toWorld = (e) => [(e.clientX / W * 2 - 1) * halfW, (1 - e.clientY / H * 2)
 
 function turnPage(direction) {
   const next = index + direction;
-  if (!gl || !letter.hidden || !index || next < 1 || next > FINALE) return;
+  if (!letter.hidden || !canSwipe() || next < 1 || next > FINALE) return;
   vYaw = vPitch = 0;
   go(next);
 }
@@ -1523,7 +1545,7 @@ function beginDrag(e) {
   if (!e.isPrimary || e.button !== 0 || drag) return;
   moved = swallow = false;
   // Только начало жеста в нижней четверти позволяет перелистнуть сцену.
-  const nav = !!gl && index > 0 && !hush && e.clientY >= H * .75;
+  const nav = canSwipe() && e.clientY >= H * .75;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, nav, scene: index };
   vYaw = vPitch = 0;
   [touchX, touchY] = toWorld(e);
@@ -1554,7 +1576,7 @@ addEventListener('pointermove', (e) => {
   moved = true;
   if (drag.nav) {
     if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId);
-    return; // сердце держится, даже если палец немного съехал
+    return;
   }
   if (!SCENES[index].spin) return;
   const k = Math.PI * 1.15 / Math.min(W, H, 700);
@@ -1577,7 +1599,6 @@ const drop = (e) => {
   if (e.timeStamp - drag.t > 90) vYaw = vPitch = 0; // палец остановился перед отпусканием
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   const swipe = drag.nav && drag.scene === index && e.type === 'pointerup'
-    && (!SCENES[index].hold || held < .6) // на сердце листает только быстрый свайп
     && Math.abs(dx) >= clamp(W * .15, 50, 100) && Math.abs(dx) > Math.abs(dy) * 1.6;
   drag = null;
   if (swipe) {
