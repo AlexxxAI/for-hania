@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Hania ♡</title>
+<meta name="description" content="Tap the sky">
+<meta property="og:title" content="For Hania ♡">
+<meta property="og:description" content="Tap the sky">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0614">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff6fa8' d='M12 21S2 14.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6.500-10 13-10 13z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/dancing-script-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face {
+    font-family: "Dancing Script";
+    src: url("fonts/dancing-script-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #0a0614;
+    color: #ffe9d6;
+    font-family: "Dancing Script", "Snell Roundhand", cursive;
+    -webkit-text-size-adjust: 100%;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    outline: none;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #phrase {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 62%;
+    margin: 0;
+    padding: 0 16px;
+    text-align: center;
+    font-size: clamp(34px, min(11vw, 11vh), 76px);
+    line-height: 1.2;
+    font-weight: 700;
+    color: #ffe3c4;
+    text-shadow: 0 0 14px rgba(255, 150, 180, .75), 0 0 44px rgba(255, 90, 150, .55);
+    pointer-events: none;
+  }
+  #phrase span {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    transform: translateY(.35em);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  #phrase.on span {
+    opacity: 1;
+    transform: none;
+    transition: opacity 1.1s ease, transform 1.3s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  #hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
+    margin: 0;
+    text-align: center;
+    font-size: 30px;
+    color: #ffd9e6;
+    text-shadow: 0 0 16px rgba(255, 110, 170, .9);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .8s ease;
+  }
+  #hint.on { opacity: 1; }
+  #hint span { display: inline-block; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; } }
+  #sound {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #ffd9e6;
+    opacity: .55;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #sound svg { display: block; width: 22px; height: 22px; }
+  #sound[aria-pressed="true"] .waves, #sound[aria-pressed="false"] .cross { display: none; }
+  #stage:focus-visible, #sound:focus-visible { outline: 2px solid #ffb3cf; outline-offset: -4px; }
+  #plain { display: none; }
+  .no-gl #plain {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    place-content: center;
+    text-align: center;
+    background: radial-gradient(circle at 50% 45%, #4a1538, #0a0614 70%);
+    font-size: 84px;
+    line-height: 1.1;
+    color: #ff9fc4;
+    text-shadow: 0 0 30px #ff5c9a;
+  }
+  .no-gl #plain small { font-size: 42px; color: #ffe3c4; }
+  .no-gl canvas, .no-gl #phrase, .no-gl #hint { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #hint span { animation: none; }
+    #phrase span, #phrase.on span { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" role="button" tabindex="0" aria-label="Tap the sky">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <p id="phrase" aria-live="polite"></p>
+  <p id="hint"><span>tap</span></p>
+  <div id="plain"></div>
+</div>
+<button id="sound" type="button" aria-label="Mute music" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>
+    <path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>
+    <path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/>
+  </svg>
+</button>
+<audio id="music" loop preload="auto" playsinline></audio>
+
+<script>
+'use strict';
+
+// ─── Настройки ───────────────────────────────────────────────
+const NAME = 'Hania';
+const PHRASE = 'I love you';
+const MUSIC = 'music.mp3';
+const COLORS = { rose: '#ff2d78', pink: '#ff8abb', gold: '#ffc861' };
+// Шрифт fonts/ содержит только латиницу: для кириллицы нужен другой файл.
+// ─────────────────────────────────────────────────────────────
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), canvas = $('gl'), phrase = $('phrase'), hint = $('hint');
+const music = $('music'), sound = $('sound');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(screen.width, screen.height) < 700;
+const COUNT = small ? 9000 : 16000;
+const SNOW = small ? 130 : 220;
+const CAM = 6;         // расстояние до камеры
+const MIN_HALF = 1.4;  // половина короткой стороны экрана в единицах сцены
+const SKY = 0, HEART = 1, WORD = 2;
+
+phrase.setAttribute('aria-hidden', 'true');
+[...PHRASE].forEach((ch, i) => {
+  const s = document.createElement('span');
+  s.textContent = ch;
+  s.style.setProperty('--i', i);
+  phrase.append(s);
+});
+$('plain').textContent = NAME;
+$('plain').append(document.createElement('br'), Object.assign(document.createElement('small'), { textContent: PHRASE }));
+
+// ─── Фигуры: x, y, z и место в градиенте для каждой точки ─────
+const rand = Math.random;
+
+function makeSky() {
+  const a = new Float32Array(COUNT * 4);
+  for (let i = 0; i < COUNT; i++) {
+    a[i * 4] = (rand() * 2 - 1) * 1.15;
+    a[i * 4 + 1] = (rand() * 2 - 1) * 1.15;
+    a[i * 4 + 2] = rand() * 2 - 1;
+    a[i * 4 + 3] = rand();
+  }
+  return a;
+}
+
+// Классический контур сердца, надутый в объём
+function makeHeart() {
+  const a = new Float32Array(COUNT * 4);
+  let i = 0;
+  while (i < COUNT) {
+    const t = rand() * Math.PI * 2;
+    const cx = Math.sin(t) ** 3;
+    const cy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16;
+    // Плотность: край равномерно по длине контура, остальное равномерно по площади
+    const vx = 3 * Math.sin(t) ** 2 * Math.cos(t);
+    const vy = (-13 * Math.sin(t) + 10 * Math.sin(2 * t) + 6 * Math.sin(3 * t) + 4 * Math.sin(4 * t)) / 16;
+    const edge = i % 9 === 0;
+    if (rand() * 1.7 > (edge ? Math.hypot(vx, vy) : Math.abs(cx * vy - cy * vx))) continue;
+    const s = edge ? .94 + .06 * rand() : Math.sqrt(rand());
+    const depth = .52 * Math.sqrt(Math.max(0, 1 - s ** 2.4)) * (rand() < .5 ? -1 : 1);
+    const x = cx * s * 1.1, y = cy * s * 1.1;
+    a[i * 4] = x + (rand() - .5) * .025;
+    a[i * 4 + 1] = y + .12 + (rand() - .5) * .025;
+    a[i * 4 + 2] = depth * (1 - .5 * rand() ** 3);
+    a[i * 4 + 3] = Math.min(1, Math.max(0, .42 + x * .3 + y * .42 + (rand() - .5) * .4));
+    i++;
+  }
+  return a;
+}
+
+let wordRatio = .4; // высота имени относительно ширины
+function makeWord() {
+  const c = document.createElement('canvas');
+  const font = '700 260px "Dancing Script", "Snell Roundhand", cursive';
+  let g = c.getContext('2d');
+  g.font = font;
+  const w = Math.ceil(g.measureText(NAME).width) + 160, h = 520;
+  c.width = w; c.height = h;
+  g = c.getContext('2d', { willReadFrequently: true });
+  g.font = font;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#fff';
+  g.fillText(NAME, w / 2, h / 2);
+  const px = g.getImageData(0, 0, w, h).data;
+  const dots = [];
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (px[(y * w + x) * 4 + 3] < 128) continue;
+    dots.push(x, y);
+    if (x < x0) x0 = x; if (x > x1) x1 = x;
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const a = new Float32Array(COUNT * 4);
+  if (!dots.length) return a;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, k = 2 / (x1 - x0);
+  wordRatio = (y1 - y0) / (x1 - x0);
+  for (let i = 0; i < COUNT; i++) {
+    const p = Math.floor(rand() * dots.length / 2) * 2;
+    const dust = rand() < .05 ? .16 : 0; // лёгкая пыльца вокруг букв
+    const x = (dots[p] + rand() - cx) * k, y = -(dots[p + 1] + rand() - cy) * k;
+    a[i * 4] = x + (rand() - .5) * dust;
+    a[i * 4 + 1] = y + (rand() - .5) * dust;
+    a[i * 4 + 2] = (rand() - .5) * .13;
+    a[i * 4 + 3] = Math.min(1, Math.max(0, .5 + x * .42 + (rand() - .5) * .3));
+  }
+  return a;
+}
+
+// ─── Шейдеры ─────────────────────────────────────────────────
+const VS = `
+precision highp float;
+attribute vec4 aA, aB, aR;
+uniform float uT, uTime, uKindA, uKindB, uBeat, uPx, uMotion, uGlow, uMaxPt, uGain;
+uniform vec3 uScaleA, uScaleB;
+uniform vec2 uLift, uF;
+uniform mat3 uRot;
+uniform vec3 uRose, uPink, uGold;
+varying vec3 vCol;
+varying float vA;
+
+vec3 place(vec4 p, float kind, vec3 scale, float lift, out float size, out float alpha) {
+  vec3 q = p.xyz * scale;
+  if (kind < .5) {
+    float star = step(.9, aR.w);
+    float tw = .55 + .45 * sin(uTime * (.6 + aR.x * 2.) + aR.y * 40.);
+    q.xy += .03 * uMotion * vec2(sin(uTime * .13 + aR.x * 6.3), cos(uTime * .11 + aR.y * 6.3));
+    size = mix(.012, .016 + .026 * aR.z * aR.z, star);
+    alpha = mix(.05, tw, star);
+    return q;
+  }
+  if (kind < 1.5) {
+    size = .021 + .026 * aR.z * aR.z;
+    alpha = .78;
+    if (aR.x < .07) {
+      float k = fract(uTime * .14 + aR.y);
+      q *= 1. + k * .6 * uMotion;
+      alpha *= (1. - k) * smoothstep(0., .1, k) * 1.3;
+    } else {
+      q *= 1. + uBeat * (.55 + .7 * aR.z);
+    }
+    alpha *= 1. + uBeat * 3.;
+    q = uRot * q;
+    alpha *= mix(.28, 1., smoothstep(-.7, .6, q.z));
+  } else {
+    q += .006 * uMotion * vec3(sin(uTime * 1.3 + aR.x * 6.3), cos(uTime * 1.1 + aR.y * 6.3), 0.);
+    q = uRot * q;
+    size = (.016 + .018 * aR.z * aR.z) * max(1., scale.x / 1.2);
+    alpha = .36 + .22 * sin(uTime * (1. + aR.w * 2.) + aR.x * 6.3);
+  }
+  q.y += lift;
+  return q;
+}
+
+void main() {
+  float sa, sb, aa, ab;
+  vec3 a = place(aA, uKindA, uScaleA, uLift.x, sa, aa);
+  vec3 b = place(aB, uKindB, uScaleB, uLift.y, sb, ab);
+  float l = clamp((uT - aR.y * .42) / .58, 0., 1.);
+  l = l * l * l * (l * (l * 6. - 15.) + 10.);
+  float mid = sin(3.14159 * l) * uMotion;
+
+  vec3 p = mix(a, b, l);
+  float an = mid * (.5 + aR.z * 1.3);
+  p.xz = mat2(cos(an), sin(an), -sin(an), cos(an)) * p.xz;
+  vec3 dir = vec3(aR.x - .5, aR.w - .5, aR.z - .5);
+  p += dir * mid * 1.1;
+
+  float depth = max(.6, ${CAM}. - p.z);
+  gl_Position = vec4(p.xy * uF, 0., depth);
+  float size = mix(sa, sb, l) * uPx * ${CAM}. / depth;
+  float alpha = mix(aa, ab, l) + mid * .12;
+  float t = mix(aA.w, aB.w, l);
+  vCol = t < .5 ? mix(uRose, uPink, t * 2.) : mix(uPink, uGold, t * 2. - 1.);
+  vCol = mix(vCol, vec3(1.), .04 + .4 * step(.93, aR.z));
+  if (uGlow > .5) {
+    size *= 7.;
+    alpha *= .085 * smoothstep(0., .5, mix(min(uKindA, 1.), min(uKindB, 1.), l));
+  }
+  // точка меньше ~2 пикселей мерцает, поэтому вместо размера убавляем яркость
+  float shown = clamp(size, 2.2, uMaxPt);
+  if (size < shown) alpha *= (size / shown) * (size / shown);
+  gl_PointSize = shown;
+  vA = alpha * uGain;
+}`;
+
+const FS = `
+precision mediump float;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float d = length(gl_PointCoord - .5) * 2.;
+  float a = max(0., 1. - d);
+  gl_FragColor = vec4(vCol * (a * a * (1. + a)) * vA, 1.);
+}`;
+
+const SNOW_VS = `
+precision highp float;
+attribute vec4 aS;
+uniform float uTime, uDpr, uAspect;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float near = aS.z * aS.z;
+  float y = fract(aS.y - uTime * mix(.022, .06, near)) * 2.2 - 1.1;
+  float x = fract(aS.x + uTime * .006) * 2.2 - 1.1;
+  x += sin(uTime * (.3 + aS.w * .5) + aS.w * 30.) * mix(.015, .05, near) / uAspect;
+  gl_Position = vec4(x, y, 0., 1.);
+  gl_PointSize = mix(2.2, 11., near) * uDpr;
+  vCol = vec3(1., .93, .96);
+  vA = mix(.5, .2, near);
+}`;
+
+const BG_VS = `
+attribute vec2 aP;
+varying vec2 vP;
+void main() { vP = aP; gl_Position = vec4(aP, 0., 1.); }`;
+
+const BG_FS = `
+precision highp float;
+varying vec2 vP;
+uniform float uWarm, uAspect;
+void main() {
+  vec3 top = vec3(.022, .014, .052), low = vec3(.105, .035, .115);
+  vec3 c = mix(low, top, smoothstep(-1.1, .7, vP.y));
+  vec2 q = vP * vec2(min(uAspect, 1.4), 1.) * vec2(1., .9);
+  c += vec3(.24, .045, .13) * uWarm * exp(-dot(q, q) * 3.2);
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  gl_FragColor = vec4(c + (n - .5) / 170., 1.);
+}`;
+
+// ─── WebGL ───────────────────────────────────────────────────
+const sky = makeSky(), heart = makeHeart();
+let word = makeWord();
+const seeds = Float32Array.from({ length: COUNT * 4 }, rand);
+const snowSeeds = Float32Array.from({ length: SNOW * 4 }, rand);
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+let gl, main, snow, bg, bufs, maxPoint = 64;
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+  const out = { p, u: {}, a: {} };
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+    const { name } = gl.getActiveUniform(p, i);
+    out.u[name] = gl.getUniformLocation(p, name);
+  }
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) {
+    const { name } = gl.getActiveAttrib(p, i);
+    out.a[name] = gl.getAttribLocation(p, name);
+  }
+  return out;
+}
+
+function buffer(data) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  return b;
+}
+
+function attr(loc, buf, size) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+}
+
+function initGL() {
+  gl = gl || canvas.getContext('webgl', {
+    alpha: false, antialias: false, depth: false, powerPreference: 'high-performance',
+  });
+  if (!gl) throw new Error('WebGL недоступен');
+  main = program(VS, FS);
+  snow = program(SNOW_VS, FS);
+  bg = program(BG_VS, BG_FS);
+  bufs = {
+    shape: [buffer(sky), buffer(heart), buffer(word)],
+    seeds: buffer(seeds),
+    snow: buffer(snowSeeds),
+    quad: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])),
+  };
+  maxPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(main.p);
+  gl.uniform3fv(main.u.uRose, rgb(COLORS.rose));
+  gl.uniform3fv(main.u.uPink, rgb(COLORS.pink));
+  gl.uniform3fv(main.u.uGold, rgb(COLORS.gold));
+}
+
+// ─── Состояние ───────────────────────────────────────────────
+let from = SKY, to = SKY, prog = 1, dur = 3;
+let time = 0, last = 0, raf = 0, lost = false;
+let count = COUNT, dprCap = 2;
+let W = 1, H = 1, dpr = 1, halfW = 1, halfH = 1, wordScale = 1, wordLift = 0;
+let yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, sway = 0, warm = 0;
+let phraseTimer = 0, hintTimer = 0;
+
+function resize() {
+  const box = stage.getBoundingClientRect();
+  W = Math.max(1, box.width);
+  H = Math.max(1, box.height);
+  dpr = Math.min(devicePixelRatio || 1, dprCap);
+  const w = Math.round(W * dpr), h = Math.round(H * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const unit = MIN_HALF / Math.min(W, H);
+  halfW = W * unit;
+  halfH = H * unit;
+  wordScale = Math.min(halfW * .86, halfH * .5 / wordRatio);
+  const wordHalf = wordScale * wordRatio;
+  wordLift = Math.min(.3, wordHalf * .5);
+  const bottom = H / 2 - (wordLift - wordHalf) / halfH * (H / 2);
+  phrase.style.top = `${Math.round(bottom + Math.min(26, H * .03))}px`;
+}
+
+const scaleOf = (k) => k === SKY ? [halfW, halfH, 1.6] : k === HEART ? [1, 1, 1] : [wordScale, wordScale, wordScale];
+const liftOf = (k) => k === WORD ? wordLift : k === HEART ? .06 : 0;
+
+function go(next) {
+  from = to;
+  to = next;
+  prog = 0;
+  dur = from === SKY ? 3.4 : 2.9;
+  clearTimeout(phraseTimer);
+  clearTimeout(hintTimer);
+  hint.classList.remove('on');
+  phrase.classList.remove('on');
+  phrase.setAttribute('aria-hidden', 'true');
+  if (next === WORD) {
+    phraseTimer = setTimeout(() => {
+      phrase.classList.add('on');
+      phrase.setAttribute('aria-hidden', 'false');
+    }, dur * 760);
+  } else if (from === SKY) {
+    hintTimer = setTimeout(() => hint.classList.add('on'), 7500);
+  }
+  yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); // к имени поворачиваемся кратчайшим путём
+}
+
+// Двойной удар сердца: тук-тук, пауза
+function beatAt(t) {
+  const p = t % 1.35;
+  const hit = (at, w) => Math.exp(-(((p - at) / w) ** 2));
+  return (.085 * hit(.16, .075) + .05 * hit(.42, .09) - .015 * hit(.75, .2)) * (calm ? .35 : 1);
+}
+
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const raw = (now - last) / 1000;
+  last = now;
+  const dt = Math.min(.05, Math.max(0, raw));
+  time += dt;
+  watchSpeed(raw);
+  if (prog < 1) prog = Math.min(1, prog + dt / dur);
+
+  if (!drag) {
+    yaw += vYaw * dt;
+    pitch += vPitch * dt;
+    const slow = Math.exp(-dt * 1.7);
+    vYaw *= slow; vPitch *= slow;
+    const back = to === WORD ? 2.6 : Math.abs(vYaw) < .5 ? .5 : 0;
+    const home = to === WORD ? 0 : Math.round(yaw / (Math.PI * 2)) * Math.PI * 2;
+    yaw += (home - yaw) * (1 - Math.exp(-dt * back));
+    pitch -= pitch * (1 - Math.exp(-dt * Math.max(back, .4)));
+  }
+  pitch = Math.max(-.7, Math.min(.7, pitch));
+  const swayTo = calm ? 0 : to === WORD ? .17 : .5;
+  sway += (swayTo - sway) * (1 - Math.exp(-dt * 1.5));
+  warm += ((to === SKY ? 0 : 1) - warm) * (1 - Math.exp(-dt * .8));
+  draw();
+}
+
+function draw() {
+  if (lost) return;
+  const beat = beatAt(time);
+  const Y = yaw + Math.sin(time * .62) * sway, P = pitch + Math.sin(time * .41) * sway * .18;
+  const cy = Math.cos(Y), sy = Math.sin(Y), cp = Math.cos(P), sp = Math.sin(P);
+  const aspect = W / H;
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.disable(gl.BLEND);
+  gl.useProgram(bg.p);
+  attr(bg.a.aP, bufs.quad, 2);
+  gl.uniform1f(bg.u.uWarm, warm * (.75 + beat * 4));
+  gl.uniform1f(bg.u.uAspect, aspect);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(main.p);
+  attr(main.a.aA, bufs.shape[from], 4);
+  attr(main.a.aB, bufs.shape[to], 4);
+  attr(main.a.aR, bufs.seeds, 4);
+  const u = main.u;
+  gl.uniform1f(u.uT, prog);
+  gl.uniform1f(u.uTime, time);
+  gl.uniform1f(u.uKindA, from);
+  gl.uniform1f(u.uKindB, to);
+  gl.uniform1f(u.uBeat, beat);
+  gl.uniform1f(u.uPx, canvas.height / 2 / halfH);
+  gl.uniform1f(u.uMotion, calm ? 0 : 1);
+  gl.uniform1f(u.uMaxPt, maxPoint);
+  gl.uniform1f(u.uGain, COUNT / count * Math.sqrt(9000 / COUNT)); // меньше точек, зато ярче
+  gl.uniform3fv(u.uScaleA, scaleOf(from));
+  gl.uniform3fv(u.uScaleB, scaleOf(to));
+  gl.uniform2f(u.uLift, liftOf(from), liftOf(to));
+  gl.uniform2f(u.uF, CAM / halfW, CAM / halfH);
+  gl.uniformMatrix3fv(u.uRot, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+  gl.uniform1f(u.uGlow, 1);
+  gl.drawArrays(gl.POINTS, 0, Math.round(count * .16));
+  gl.uniform1f(u.uGlow, 0);
+  gl.drawArrays(gl.POINTS, 0, count);
+
+  gl.useProgram(snow.p);
+  attr(snow.a.aS, bufs.snow, 4);
+  gl.uniform1f(snow.u.uTime, calm ? time * .4 : time);
+  gl.uniform1f(snow.u.uDpr, dpr);
+  gl.uniform1f(snow.u.uAspect, aspect);
+  gl.drawArrays(gl.POINTS, 0, SNOW);
+}
+
+// Если телефон не успевает, облегчаем картинку. Если это не ускорило кадры
+// (в режиме энергосбережения iOS сама держит 30 в секунду), возвращаем как было.
+let slowSum = 0, slowN = 0, cuts = 0, before = 0, settled = false;
+function watchSpeed(raw) {
+  if (settled || raw > .25) return;
+  slowSum += raw;
+  if (++slowN < 90) return;
+  const avg = slowSum / slowN;
+  slowSum = slowN = 0;
+  if (cuts && avg > before * .85) {
+    count = COUNT;
+    dprCap = 2;
+    settled = true;
+  } else if (avg > .026 && cuts < 2) {
+    cuts++;
+    before = avg;
+    count = Math.round(count * .75);
+    dprCap = 1.5;
+  } else {
+    settled = cuts > 0;
+    return;
+  }
+  resize();
+}
+
+// ─── Касания ─────────────────────────────────────────────────
+let drag = null, moved = false;
+
+stage.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return;
+  moved = false;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp };
+  vYaw = vPitch = 0;
+});
+addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return;
+  moved = true;
+  const k = Math.PI * 1.15 / Math.min(W, H, 700);
+  const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+  const dt = Math.max(.008, (e.timeStamp - drag.t) / 1000);
+  if (to !== SKY) {
+    yaw += dx;
+    pitch += dy * .6;
+    vYaw = Math.max(-7, Math.min(7, vYaw * .6 + dx / dt * .4));
+    vPitch = Math.max(-4, Math.min(4, vPitch * .6 + dy / dt * .24));
+  }
+  drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp;
+});
+const drop = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (e.timeStamp - drag.t > 90) vYaw = vPitch = 0; // палец остановился перед отпусканием
+  drag = null;
+};
+addEventListener('pointerup', drop);
+addEventListener('pointercancel', drop);
+
+function tap() {
+  startMusic();
+  if (prog < 1) return;
+  go(to === HEART ? WORD : HEART);
+}
+stage.addEventListener('click', () => { if (!moved) tap(); moved = false; });
+stage.addEventListener('keydown', (e) => {
+  if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  tap();
+});
+for (const type of ['gesturestart', 'contextmenu', 'dragstart']) {
+  document.addEventListener(type, (e) => e.preventDefault());
+}
+
+// ─── Музыка: Safari разрешает звук только из обработчика касания ─
+let musicOn = false, musicOff = false;
+music.addEventListener('error', () => { musicOff = true; sound.hidden = true; });
+music.src = MUSIC;
+
+function startMusic() {
+  if (musicOn || musicOff) return;
+  musicOn = true;
+  music.play().then(() => { sound.hidden = false; }, () => { musicOn = false; });
+}
+sound.addEventListener('click', () => {
+  music.muted = !music.muted;
+  sound.setAttribute('aria-pressed', String(music.muted));
+});
+
+// ─── Запуск ──────────────────────────────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    music.pause();
+  } else {
+    if (!raf && gl) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (musicOn) music.play().catch(() => { musicOn = false; }); // не вышло: включится при следующем касании
+  }
+});
+
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
+canvas.addEventListener('webglcontextrestored', () => { initGL(); lost = false; });
+
+try {
+  initGL();
+  resize();
+  new ResizeObserver(resize).observe(stage);
+  addEventListener('resize', resize);
+  last = performance.now();
+  if (!document.hidden) raf = requestAnimationFrame(frame);
+  hintTimer = setTimeout(() => hint.classList.add('on'), 1400);
+  // Имя пересобираем, когда загрузится рукописный шрифт
+  document.fonts.load('700 260px "Dancing Script"', NAME).then(() => {
+    word = makeWord();
+    if (!lost) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.shape[WORD]);
+      gl.bufferData(gl.ARRAY_BUFFER, word, gl.STATIC_DRAW);
+    }
+    resize();
+  }).catch(() => {});
+} catch (err) {
+  console.error(err);
+  gl = null;
+  document.documentElement.classList.add('no-gl');
+}
+</script>
+</body>
+</html>
