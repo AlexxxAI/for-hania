@@ -241,25 +241,25 @@ const COLORS = {
 const LETTER = ['Thank you for every moment of this year.', 'I don’t know what 2027 will bring, but I know who I want beside me.'];
 const SIGN = 'Yours, Alex ❤️';
 const HUSH = 1; // секунда тишины перед взрывом сердца
-const MELT = 15.5;
+const MELT = 14;
 const RIDE = 'I’d find you in every life.';
 const MEMORY = 'And that little wish…';
 const PLAY_GRACE = 10;
 const PLAY_EXTRA = 6; // касания продлевают сцену не больше чем на столько секунд
 const SCENES = [
   { shape: 'sky', text: 'Hania…', tint: [.13, .04, .18] },
-  { shape: 'taxi', text: [[2.8, 'Remember our first hello?']], time: 10, tint: [.12, .05, .08] },
-  { shape: 'rose', text: 'Something bloomed that day.', time: 12, spin: true, tint: [.24, .03, .1] },
-  { shape: 'infinity', text: RIDE, time: 12, spin: true, tint: [.17, .05, .2] },
-  { shape: 'galaxy', text: [[3.8, MEMORY]], time: 12, spin: true, tint: [.09, .05, .24] },
+  { shape: 'taxi', text: [[2.8, 'Remember our first hello?']], time: 7.5, tint: [.12, .05, .08] },
+  { shape: 'rose', text: 'Something bloomed that day.', time: 9, spin: true, tint: [.24, .03, .1] },
+  { shape: 'infinity', text: RIDE, time: 8, spin: true, tint: [.17, .05, .2] },
+  { shape: 'galaxy', text: [[2.8, MEMORY]], time: 8, spin: true, tint: [.09, .05, .24] },
   {
-    shape: 'snow', time: MELT + 9, tint: [.065, .105, .22],
+    shape: 'snow', time: MELT + 6.5, tint: [.065, .105, .22],
     text: [[MELT + 2, 'I wanted it to last.']],
   },
-  { shape: 'heart', text: 'Hold my heart.', hold: true, time: 17, tint: [.24, .045, .13] },
+  { shape: 'heart', text: 'Hold my heart.', hold: true, time: 13, tint: [.24, .045, .13] },
   {
-    shape: 'name', write: 1, time: 25, tint: [.23, .055, .15],
-    text: [[1.3, 'So I tried again…'], [9, 'This time, in the stars.'], [15.5, LOVE, 'big']],
+    shape: 'name', write: 1, time: 19, tint: [.23, .055, .15],
+    text: [[1.3, 'So I tried again…'], [8.2, 'This time, in the stars.'], [12.5, LOVE, 'big']],
   },
   { shape: 'new', finale: true, tint: [.12, .045, .16] },
 ];
