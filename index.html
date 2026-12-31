@@ -786,7 +786,7 @@ function updateClock() {
     if (clockText === 'new') return;
     const live = clockText !== '';
     clockText = 'new';
-    line.replaceChildren(words('Happy New Year, my love'));
+    line.replaceChildren(words('Our year starts now. Happy New Year, my love'));
     if (live) { // полночь наступила прямо на экране
       line.classList.remove('on');
       void line.offsetWidth;
@@ -802,8 +802,8 @@ function updateClock() {
   if (!line.querySelector('.clock')) {
     const box = document.createElement('span');
     box.className = 'w clock';
-    box.style.setProperty('--i', 3);
-    line.replaceChildren(words('begins in'), document.createElement('br'), box);
+    box.style.setProperty('--i', 5);
+    line.replaceChildren(words('our year begins in'), document.createElement('br'), box);
   }
   clockText = text;
   line.querySelector('.clock').replaceChildren(...[...text].map((ch) => {
