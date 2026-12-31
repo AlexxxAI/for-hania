@@ -1108,7 +1108,7 @@ function linger() {
 
 function setHint(text) {
   if (text) hint.firstElementChild.textContent = text;
-  hint.classList.toggle('start', index === 0);
+  hint.classList.toggle('start', index === 0 || !!SCENES[index].hold);
   hint.classList.toggle('on', !!text);
 }
 
@@ -1235,6 +1235,9 @@ function direct(dt) {
   }
   if (hush) holdBreath(dt);
   else if (scene.hold) {
+    // Подсказка гаснет под пальцем и возвращается, если отпустить слишком рано
+    const invite = !holding && age > 3.8;
+    if (invite !== hint.classList.contains('on')) setHint(invite ? 'touch & hold' : '');
     if (holding) held += dt;
     charge = clamp(charge + (holding && held > .15 ? dt / 2.45 : -dt / 1.2), 0, 1);
     if ((charge >= 1 && held > 5.5) || (!holding && !playing && age > scene.time)) release();
