@@ -105,7 +105,7 @@
   }
   #hint.on { opacity: 1; }
   #hint span { display: inline-block; }
-  #hint.start span, #hint.play span, #gift { animation: breathe 2.4s ease-in-out infinite; }
+  #hint.start span, #gift { animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .38; } }
   button { cursor: pointer; touch-action: manipulation; }
   .control {
@@ -180,12 +180,12 @@
     #letter p { max-width: min(21em, 78vw); }
     #hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 3vh); }
     #end { bottom: max(2px,env(safe-area-inset-bottom, 0px)); }
-    #hint, #gift { font-size: 21px; }
+    #hint, #gift, #again { font-size: 21px; }
     #line { font-size: clamp(22px, 7.5vh, 34px); }
   }
   @media (prefers-reduced-motion: reduce) {
     #letter { transition: none; }
-    #hint.start span, #hint.play span, #gift, #letter p, #line .countdown { animation: none; }
+    #hint.start span, #gift, #letter p, #line .countdown { animation: none; }
     #line.returning .countdown, #letter::after { animation: none; opacity: 1; }
     #line .w { transform: none; filter: none; }
   }
@@ -201,6 +201,7 @@
 </div>
 <div id="end">
   <button id="gift" class="control" type="button" aria-label="Open letter">one last thing</button>
+  <button id="again" class="control" type="button" hidden>Again</button>
 </div>
 <!-- Music: "Moonlight" by Scott Buckley, CC BY 4.0, shortened. See credits.txt -->
 <div id="letter" role="dialog" aria-modal="true" aria-label="Letter" tabindex="-1" hidden></div>
@@ -229,9 +230,9 @@ const PLAY_GRACE = 10;
 const PLAY_EXTRA = 6; // касания продлевают сцену не больше чем на столько секунд
 const SCENES = [
   { shape: 'taxi', text: 'Hania…', tint: [.13, .04, .18] },
-  { shape: 'taxi', text: 'Remember our first hello?', time: 8, hint: '‹ swipe here ›', tint: [.12, .05, .08] },
-  { shape: 'rose', text: 'Something bloomed that day.', time: 12, spin: true, hint: 'touch the petals', tint: [.24, .03, .1] },
-  { shape: 'moon', text: 'A little world of our own.', time: 12, spin: true, hint: 'give it a spin', tint: [.05, .08, .2] },
+  { shape: 'taxi', text: 'Remember our first hello?', time: 8, tint: [.12, .05, .08] },
+  { shape: 'rose', text: 'Something bloomed that day.', time: 12, spin: true, tint: [.24, .03, .1] },
+  { shape: 'moon', text: 'A little world of our own.', time: 12, spin: true, tint: [.05, .08, .2] },
   { shape: 'infinity', text: RIDE, time: 12, spin: true, tint: [.17, .05, .2] },
   { shape: 'galaxy', text: [[3.8, MEMORY]], time: 12, spin: true, tint: [.09, .05, .24] },
   {
@@ -249,7 +250,7 @@ const SCENES = [
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('gl'), line = $('line'), hint = $('hint');
-const music = $('music'), end = $('end'), letter = $('letter'), gift = $('gift');
+const music = $('music'), end = $('end'), letter = $('letter'), gift = $('gift'), again = $('again');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(screen.width, screen.height) < 700;
 const COUNT = small ? 9000 : 16000;
@@ -1121,7 +1122,6 @@ const canPlayWithScene = () => index > 0 && !SCENES[index].hold && !SCENES[index
 function linger() {
   if (!canPlayWithScene()) return;
   playUntil = time + PLAY_GRACE;
-  if (SCENES[index].hint && hint.classList.contains('on')) setHint('');
 }
 
 function setHint(text) {
@@ -1178,7 +1178,6 @@ function go(next, power = 1.1) {
   blast = power;
   dur = SCENES[next].write ? 8.1 : to === shapes.snow ? 2.6 : 3.6;
   playUntil = snowWait = 0;
-  hint.classList.toggle('play', !!SCENES[next].hint);
   if (from === to) prog = 1;
   if (next === FINALE) {
     stage.setAttribute('aria-label', 'Tap to launch fireworks');
@@ -1238,17 +1237,10 @@ function direct(dt) {
     if (age > 2.8 && !hint.classList.contains('on')) setHint('tap');
     return;
   }
-  if (scene.hint && !playUntil && age > (index === 1 ? 2.8 : 5) && age < 12) {
-    if (!hint.classList.contains('on')) setHint(scene.hint);
-  } else if (scene.hint && hint.classList.contains('on')) setHint('');
   if (hush) holdBreath(dt);
   else if (scene.hold) {
     if (holding) held += dt;
     charge = clamp(charge + (holding && held > .15 ? dt / 2.45 : -dt / 1.2), 0, 1);
-    if (textOn) {
-      const msg = charge >= 1 ? 'let go' : holding && held > .15 ? 'keep holding' : 'press and hold';
-      if (!hint.classList.contains('on') || hint.firstElementChild.textContent !== msg) setHint(msg);
-    }
     if ((charge >= 1 && held > 5.5) || (!holding && !playing && age > scene.time)) release();
   } else if (scene.finale) finale(dt);
   else if (!playing && age >= scene.time) go(index + 1);
@@ -1641,7 +1633,7 @@ stage.addEventListener('blur', () => { if (!drag) letGo(); });
 for (const type of ['gesturestart', 'contextmenu', 'dragstart']) {
   document.addEventListener(type, (e) => e.preventDefault());
 }
-let openedAt = 0, letterRemaining = 0, hasReadLetter = false, touchingLetter = false;
+let openedAt = 0, closedAt = 0, letterRemaining = 0, hasReadLetter = false, touchingLetter = false;
 function openLetter() {
   openedAt = performance.now();
   letterRemaining = 30;
@@ -1660,7 +1652,9 @@ function closeLetter() {
   letter.hidden = true;
   document.body.classList.remove('reading');
   stage.inert = end.inert = false;
+  closedAt = performance.now();
   gift.textContent = '♡';
+  again.hidden = !gl;
   gift.focus({ preventScroll: true });
   updateClock();
   if (!gl) return;
@@ -1686,6 +1680,17 @@ gift.addEventListener('click', e => {
   if (!e.detail || !moved) readGift();
 });
 closeButton.addEventListener('click', closeLetter);
+again.addEventListener('click', () => { // вся история с начала, вместе с музыкой и письмом
+  if (performance.now() - closedAt < 1000) return; // второе касание, закрывшее письмо
+  again.hidden = true;
+  gift.textContent = 'one last thing';
+  hasReadLetter = false;
+  wakeAudio();
+  music.currentTime = 0;
+  startMusic();
+  go(1);
+  stage.focus({ preventScroll: true });
+});
 letter.addEventListener('pointerdown', () => {
   touchingLetter = true;
   letterRemaining = 30;
