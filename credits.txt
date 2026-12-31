@@ -6,3 +6,4 @@ Changes: shortened to 2:40 with a fade-out and re-encoded.
 
 Font
 Dancing Script, SIL Open Font License 1.1, see fonts/OFL.txt
+Noto Nastaliq Urdu, SIL Open Font License 1.1, see fonts/OFL-noto-nastaliq.txt
