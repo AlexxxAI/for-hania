@@ -179,8 +179,9 @@ const MUSIC = 'music.mp3';
 const COLORS = {
   violet: '#8d6bff', rose: '#ff2d78', pink: '#ff8abb', gold: '#ffc861', cream: '#ffe6bd', leaf: '#4fcf96',
 };
-const LETTER = ['Of everything this year gave me, you are what I want to keep.', 'Whatever 2027 brings, I want to live it with you.'];
-const SIGN = 'Yours, Alex';
+const LETTER = ['Thank you for every moment of this year.', 'I don’t know what 2027 will bring, but I know who I want beside me.'];
+const SIGN = 'Yours, Alex ❤️';
+const HUSH = 1; // секунда тишины перед взрывом сердца
 const MELT = 9; // на какой секунде сцены начинает таять имя на снегу
 // shape: фигура, time: сколько секунд держится, tint: оттенок неба
 // text: фраза, функция или список [секунда, фраза], write: имя пишется слева направо
@@ -768,7 +769,7 @@ let index = 0, from = shapes.sky, to = shapes.sky;
 let prog = 1, dur = 3, blast = 1.1, age = 0, ageFrom = 0, want = false, textOn = false, textStep = 0;
 let time = 0, last = 0, raf = 0, lost = false;
 let yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, sway = .15, beatPhase = 0;
-let holding = false, charge = 0, held = 0;
+let holding = false, charge = 0, held = 0, hush = 0;
 let tint = [...SCENES[0].tint];
 let bursts = [], nextFire = 0, barrage = 0, clockText = '', celebrated = false;
 
@@ -819,14 +820,30 @@ function go(next, power = 1.1) {
   dur = SCENES[next].write ? 5 : next === 1 ? 3 : 2.5;
   want = textOn = holding = false;
   textStep = 0;
-  charge = held = 0;
+  charge = held = hush = 0;
+  music.muted = false;
   line.classList.remove('on');
   end.classList.remove('on');
   setHint('');
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); // возвращаемся кратчайшим путём
 }
 
-function release() { // сердце взрывается и становится именем
+function release() { // сердце замирает в тишине, потом взрывается и становится именем
+  if (hush) return;
+  hush = HUSH;
+  setHint('');
+  line.classList.remove('on');
+}
+function holdBreath(dt) {
+  hush -= dt;
+  holding = false;
+  if (hush > 0) {
+    const quiet = clamp((HUSH - hush) / .25, 0, 1);
+    music.volume = 1 - quiet; // iOS громкость менять не даёт, поэтому ещё и muted
+    music.muted = quiet === 1;
+    return;
+  }
+  beatPhase = .6;
   go(index + 1);
   boom();
 }
@@ -851,7 +868,9 @@ function direct(dt) {
     if (age > 3.2 && !hint.classList.contains('on')) setHint('tap');
     return;
   }
-  if (scene.hold) {
+  if (hush) {
+    holdBreath(dt);
+  } else if (scene.hold) {
     if (holding) held += dt;
     charge = clamp(charge + (holding && held > .25 ? dt / 2.5 : -dt / 1.2), 0, 1);
     if (prog === 1 && age > 3.4) setHint(charge >= 1 ? 'now let go' : holding && held > .25 ? 'keep holding' : 'press and hold');
@@ -939,7 +958,8 @@ let touchX = 0, touchY = 0, touchK = 0;
 function step(dt) {
   time += dt;
   const was = beatPhase % 1.35;
-  beatPhase += dt * (1 + charge * 1.7);
+  if (!hush) beatPhase += dt * (1 + charge * 1.7);
+  if (!hush && music.volume < 1) music.volume = Math.min(1, music.volume + dt / 1.2);
   if (SCENES[index].hold && prog > .6) {
     const now = beatPhase % 1.35;
     for (const [at, gain] of [[.1, 1], [.36, .7]]) if (was < at && now >= at) thump(gain * (.4 + .6 * charge));
@@ -970,7 +990,8 @@ function step(dt) {
 
 function draw() {
   if (lost) return;
-  const beat = beatAt(beatPhase);
+  const still = hush ? clamp((HUSH - hush) / .5, 0, 1) : 0; // сердце сжимается и тускнеет
+  const beat = beatAt(beatPhase) * (1 - still) - .16 * still * still;
   const Y = yaw + Math.sin(time * .62) * sway, P = pitch + Math.sin(time * .41) * sway * .18;
   const cy = Math.cos(Y), sy = Math.sin(Y), cp = Math.cos(P), sp = Math.sin(P);
   const aspect = W / H, px = canvas.height / 2 / halfH;
