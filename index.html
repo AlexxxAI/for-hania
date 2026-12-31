@@ -200,6 +200,7 @@
     #end { bottom: max(2px,env(safe-area-inset-bottom, 0px)); }
     #hint, #gift, #again { font-size: 21px; }
     #line { font-size: clamp(22px, 7.5vh, 34px); }
+    #line.big { font-size: clamp(26px, 8.5vh, 40px); }
   }
   @media (prefers-reduced-motion: reduce) {
     #letter { transition: none; }
@@ -259,7 +260,7 @@ const SCENES = [
   { shape: 'heart', text: 'Hold my heart.', hold: true, time: 13, tint: [.24, .045, .13] },
   {
     shape: 'name', write: 1, time: 19, tint: [.23, .055, .15],
-    text: [[1.3, 'So I tried again…'], [8.2, 'This time, in the stars.'], [12.5, LOVE, 'big']],
+    text: [[1.3, 'So I tried again…'], [8.2, 'This time, in the stars.'], [13.2, LOVE, 'big']],
   },
   { shape: 'new', finale: true, tint: [.12, .045, .16] },
 ];
@@ -647,7 +648,7 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
     size = .015 + .02 * z2 + .01 * run;
     alpha = .31 + .82 * run;
   } else { // роза
-    float open = mix(1., smoothstep(1.8, 9.5, age), uMotion);
+    float open = mix(1., smoothstep(1.8, 8., age), uMotion);
     q = rosePoint(p, open);
     q.y += .12;
     q = uRot * tilt(q * scale, .68 + uMotion * .08 * sin(age * .55));
