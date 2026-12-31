@@ -113,15 +113,14 @@
     border: 0; background: none;
   }
   .control:hover, .control:focus-visible { color: #fff5df; }
-  #sound, #closeLetter {
+  #closeLetter {
     position: fixed; right: calc(env(safe-area-inset-right, 0px) + 14px);
     top: calc(env(safe-area-inset-top, 0px) + 14px);
     padding: 12px; width: 44px; height: 44px;
     opacity: .68; filter: drop-shadow(0 0 6px #ff93bf);
   }
-  #sound:focus-visible, #closeLetter:focus-visible { opacity: 1; }
-  #sound svg, #closeLetter svg { display: block; width: 100%; height: 100%; }
-  #sound[aria-pressed=true] .off { display: none; }
+  #closeLetter:focus-visible { opacity: 1; }
+  #gift { touch-action: none; }
   #end {
     position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh);
     left: 50%; transform: translateX(-50%); white-space: nowrap;
@@ -163,7 +162,7 @@
   #letter p:last-of-type { font-size: 1.1em; color: #ffb1d0e8; animation-delay: 2.6s; }
   @keyframes rise { from { opacity: 0; transform: translateY(.5em); } }
   #closeLetter { font-size: 24px; line-height: 1; padding: 0; }
-  .reading #end, .reading #sound, .reading #line, .reading #plain { visibility: hidden; }
+  .reading #end, .reading #line, .reading #plain { visibility: hidden; }
   #stage:focus-visible, button:focus-visible { outline: 2px solid #ffb3cf; outline-offset: -4px; }
   #plain { display: none; }
   .no-gl #plain {
@@ -200,16 +199,6 @@
   <p id="hint"><span></span></p>
   <div id="plain"></div>
 </div>
-<button id="sound" class="control" type="button" aria-label="Sound" aria-pressed="true">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M8 17V6l12-3v11M8 9l12-3"/>
-    <g fill="currentColor" stroke="none">
-      <ellipse cx="5" cy="18" rx="3.8" ry="2.6" transform="rotate(-24 5 18)"/>
-      <ellipse cx="17" cy="15" rx="3.8" ry="2.6" transform="rotate(-24 17 15)"/>
-    </g>
-    <path class="off" d="M2 2l20 20"/>
-  </svg>
-</button>
 <div id="end">
   <button id="gift" class="control" type="button" aria-label="Open letter">one last thing</button>
 </div>
@@ -239,7 +228,7 @@ const MEMORY = 'And that little wish…';
 const PLAY_GRACE = 10;
 const SCENES = [
   { shape: 'taxi', text: 'Hania…', tint: [.13, .04, .18] },
-  { shape: 'taxi', text: 'Remember our first hello?', time: 8, tint: [.12, .05, .08] },
+  { shape: 'taxi', text: 'Remember our first hello?', time: 8, hint: '‹ swipe here ›', tint: [.12, .05, .08] },
   { shape: 'rose', text: 'Something bloomed that day.', time: 17, spin: true, hint: 'touch the petals', tint: [.24, .03, .1] },
   { shape: 'moon', text: 'A little world of our own.', time: 17, spin: true, hint: 'give it a spin', tint: [.05, .08, .2] },
   { shape: 'infinity', text: RIDE, time: 12, spin: true, tint: [.17, .05, .2] },
@@ -275,7 +264,7 @@ const clock = () => Date.now() + clockShift;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const rand = Math.random;
 
-const sound = $('sound'), star = $('star');
+const star = $('star');
 for (const text of [...LETTER, SIGN]) {
   letter.append(Object.assign(document.createElement('p'), { textContent: text }));
 }
@@ -1171,6 +1160,14 @@ function showLine(scene) {
 }
 
 function go(next, power = 1.1) {
+  if (index === FINALE) {
+    bursts = [];
+    nextFire = barrage = 0;
+    lastSecond = null;
+    celebrated = false;
+    line.classList.remove('returning');
+    if (document.activeElement === gift) stage.focus({ preventScroll: true });
+  }
   from = to;
   ageFrom = age;
   index = next;
@@ -1184,7 +1181,7 @@ function go(next, power = 1.1) {
   if (from === to) prog = 1;
   if (next === FINALE) {
     stage.setAttribute('aria-label', 'Tap to launch fireworks');
-  } else stage.setAttribute('aria-label', SCENES[next].hold ? 'Press and hold' : 'Continue');
+  } else stage.setAttribute('aria-label', SCENES[next].hold ? 'Press and hold' : 'Swipe along the bottom or use the arrow keys');
   textOn = holding = false;
   textStep = 0;
   charge = held = hush = 0;
@@ -1239,7 +1236,7 @@ function direct(dt) {
     if (age > 2.8 && !hint.classList.contains('on')) setHint('tap');
     return;
   }
-  if (scene.hint && !playUntil && age > 5 && age < 12) {
+  if (scene.hint && !playUntil && age > (index === 1 ? 2.8 : 5) && age < 12) {
     if (!hint.classList.contains('on')) setHint(scene.hint);
   } else if (scene.hint && hint.classList.contains('on')) setHint('');
   if (hush) holdBreath(dt);
@@ -1250,7 +1247,7 @@ function direct(dt) {
       const msg = charge >= 1 ? 'let go' : holding && held > .15 ? 'keep holding' : 'press and hold';
       if (!hint.classList.contains('on') || hint.firstElementChild.textContent !== msg) setHint(msg);
     }
-    if ((charge >= 1 && held > 5.5) || (!holding && age > scene.time && time >= playUntil)) release();
+    if ((charge >= 1 && held > 5.5) || (!holding && !playing && age > scene.time)) release();
   } else if (scene.finale) finale(dt);
   else if (!playing && age >= scene.time) go(index + 1);
 }
@@ -1521,14 +1518,23 @@ let drag = null, moved = false, swallow = false;
 
 const toWorld = (e) => [(e.clientX / W * 2 - 1) * halfW, (1 - e.clientY / H * 2) * halfH];
 
-stage.addEventListener('pointerdown', (e) => {
-  if (!e.isPrimary) return;
+function turnPage(direction) {
+  const next = index + direction;
+  if (!gl || !letter.hidden || !index || next < 1 || next > FINALE) return;
+  vYaw = vPitch = 0;
+  go(next);
+}
+
+function beginDrag(e) {
+  if (!e.isPrimary || e.button !== 0 || drag) return;
   moved = swallow = false;
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp };
+  // Только начало жеста в нижней четверти позволяет перелистнуть сцену.
+  const nav = !!gl && index > 0 && !hush && e.clientY >= H * .75;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, nav, scene: index };
   vYaw = vPitch = 0;
   [touchX, touchY] = toWorld(e);
+  if (e.currentTarget === stage && index > 0) stage.setPointerCapture(e.pointerId);
   if (canPlayWithScene()) {
-    stage.setPointerCapture(e.pointerId);
     linger();
     scatter(touchX, touchY, 35);
     touchK = .85;
@@ -1536,9 +1542,10 @@ stage.addEventListener('pointerdown', (e) => {
   if (SCENES[index].hold && !hush) {
     holding = swallow = true;
     held = 0;
-    stage.setPointerCapture(e.pointerId);
   }
-});
+}
+stage.addEventListener('pointerdown', beginDrag);
+gift.addEventListener('pointerdown', beginDrag);
 addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   const ox = touchX, oy = touchY;
@@ -1551,6 +1558,11 @@ addEventListener('pointermove', (e) => {
   }
   if (!moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return;
   moved = true;
+  if (drag.nav) {
+    if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId);
+    if (holding) { holding = false; held = charge = 0; }
+    return;
+  }
   if (!SCENES[index].spin) return;
   const k = Math.PI * 1.15 / Math.min(W, H, 700);
   const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
@@ -1570,7 +1582,15 @@ function letGo() {
 const drop = (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   if (e.timeStamp - drag.t > 90) vYaw = vPitch = 0; // палец остановился перед отпусканием
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  const swipe = drag.nav && drag.scene === index && e.type === 'pointerup'
+    && Math.abs(dx) >= clamp(W * .15, 50, 100) && Math.abs(dx) > Math.abs(dy) * 1.6;
   drag = null;
+  if (swipe) {
+    moved = swallow = true;
+    turnPage(dx < 0 ? 1 : -1);
+    return;
+  }
   linger();
   if (e.type === 'pointercancel') { holding = false; held = charge = 0; }
   else letGo();
@@ -1597,6 +1617,15 @@ stage.addEventListener('click', (e) => {
   if (!moved && !swallow) tap(...toWorld(e));
   moved = swallow = false;
 });
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.code === 'KeyM') toggleSound();
+  if (drag || holding || !letter.hidden || !index || !gl) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    turnPage(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
 stage.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   e.preventDefault();
@@ -1620,7 +1649,7 @@ function openLetter() {
   letter.hidden = false;
   letter.scrollTop = 0;
   document.body.classList.add('reading');
-  stage.inert = end.inert = sound.inert = true;
+  stage.inert = end.inert = true;
   letter.focus({ preventScroll: true });
 }
 function closeLetter() {
@@ -1628,7 +1657,7 @@ function closeLetter() {
   hasReadLetter = true;
   letter.hidden = true;
   document.body.classList.remove('reading');
-  stage.inert = end.inert = sound.inert = false;
+  stage.inert = end.inert = false;
   gift.textContent = '♡';
   gift.focus({ preventScroll: true });
   updateClock();
@@ -1641,7 +1670,19 @@ function closeLetter() {
   }
   nextFire = calm ? 5 : 2.1;
 }
-gift.addEventListener('click', () => { startMusic(); openLetter(); });
+function readGift() {
+  if (!letter.hidden || (gl && index !== FINALE)) return;
+  startMusic();
+  openLetter();
+}
+// После свайпа браузер иногда пропускает click. Отличаем касание от перелистывания.
+gift.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch' && drag?.id === e.pointerId && !moved &&
+      Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) readGift();
+});
+gift.addEventListener('click', e => {
+  if (!e.detail || !moved) readGift();
+});
 closeButton.addEventListener('click', closeLetter);
 letter.addEventListener('pointerdown', () => {
   touchingLetter = true;
@@ -1664,13 +1705,12 @@ letter.addEventListener('keydown', e => {
 
 // ─── Музыка: Safari разрешает звук только из обработчика касания ─
 let musicOn = false, musicOff = false, soundOn = true;
-sound.addEventListener('click', () => {
+function toggleSound() {
   soundOn = !soundOn;
-  sound.setAttribute('aria-pressed', String(soundOn));
   music.muted = !soundOn || (hush > 0 && hush < HUSH - .25);
   if (effects) effects.gain.value = soundOn ? 1 : 0;
   if (soundOn && (index > 0 || musicOn)) { wakeAudio(); startMusic(); }
-});
+}
 music.addEventListener('error', () => { musicOff = true; });
 music.src = MUSIC;
 
