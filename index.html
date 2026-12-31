@@ -80,40 +80,40 @@
   }
   #line .clock { font-size: 1.35em; font-variant-numeric: tabular-nums; }
   #hint, .control {
-    font: 500 clamp(14px, 3.9vw, 17px)/1.35 system-ui, sans-serif;
-    color: #ffe7ef; letter-spacing: .02em;
+    font: inherit;
+    font-size: clamp(23px, 6.9vw, 27px);
+    color: #ffd9e6;
+    text-shadow: 0 0 16px rgba(255, 110, 170, .9);
   }
   #hint {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 10vh);
-    text-shadow: 0 1px 7px #23081a; opacity: 0; transition: opacity .4s ease;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8vh);
+    opacity: 0; transition: opacity .7s ease;
   }
   #hint.on { opacity: 1; }
   #hint span { display: inline-block; }
-  #hint.start span { animation: breathe 2.6s ease-in-out infinite; }
-  @keyframes breathe { 50% { opacity: .62; } }
+  #hint.start span, #gift { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .38; } }
   button { cursor: pointer; touch-action: manipulation; }
   .control {
-    min-height: 44px; padding: 10px 18px; border-radius: 30px;
-    border: 1px solid #ffdbe440; background: rgba(36, 16, 41, .6);
+    min-height: 44px; padding: 4px 18px;
+    border: 0; background: none;
   }
-  .control:hover, .control:focus-visible { background: #52213c; }
-  .control:active { transform: scale(.97); }
+  .control:hover, .control:focus-visible { color: #fff5df; }
   #sound, #closeLetter {
     position: fixed; right: calc(env(safe-area-inset-right, 0px) + 14px);
     top: calc(env(safe-area-inset-top, 0px) + 14px);
-    padding: 9px; width: 44px; height: 44px;
+    padding: 12px; width: 44px; height: 44px;
+    opacity: .68; filter: drop-shadow(0 0 6px #ff93bf);
   }
+  #sound:focus-visible, #closeLetter:focus-visible { opacity: 1; }
   #sound svg, #closeLetter svg { display: block; width: 100%; height: 100%; }
-  #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none; }
-  #end, #choices {
-    position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh);
+  #sound[aria-pressed=true] .off { display: none; }
+  #end {
+    position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh);
     left: 50%; transform: translateX(-50%); white-space: nowrap;
+    opacity: 0; visibility: hidden; transition: opacity 1.2s;
   }
-  #end { display: flex; gap: 8px; opacity: 0; visibility: hidden; transition: opacity .8s; }
   #end.on { opacity: 1; visibility: visible; }
-  #gift, #story { background: #ffdedb; color: #391129; }
-  #choices:not([hidden]) { display: flex; gap: 8px; }
-  .late #hint { display: none; }
   #letter {
     position: fixed;
     inset: 0;
@@ -137,7 +137,7 @@
   #letter p:nth-child(2) { animation-delay: 1.3s; }
   #letter p:last-of-type { margin-top: .4em; color: #ff9fc6; animation-delay: 2.7s; }
   @keyframes rise { from { opacity: 0; transform: translateY(.5em); } }
-  #closeLetter { font-size: 22px; line-height: 1; }
+  #closeLetter { font-size: 24px; line-height: 1; padding: 0; }
   .reading #end, .reading #sound { visibility: hidden; }
   #stage:focus-visible, button:focus-visible { outline: 2px solid #ffb3cf; outline-offset: -4px; }
   #plain { display: none; }
@@ -154,7 +154,8 @@
     #line br { display: none; }
     #line .clock { margin-left: .3em; }
     #hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 3vh); }
-    #end, #choices { bottom: max(6px,env(safe-area-inset-bottom, 0px)); }
+    #end { bottom: max(2px,env(safe-area-inset-bottom, 0px)); }
+    #hint, #gift { font-size: 21px; }
     #line.final { font-size: clamp(20px, 6.5vh, 30px); }
     #line { font-size: clamp(22px, 7.6vh, 34px); }
   }
@@ -174,18 +175,16 @@
 </div>
 <button id="sound" class="control" type="button" aria-label="Sound" aria-pressed="true">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-    <path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/>
-    <path class="off" d="m16 10 5 5m0-5-5 5"/>
+    <path d="M8 17V6l12-3v11M8 9l12-3"/>
+    <g fill="currentColor" stroke="none">
+      <ellipse cx="5" cy="18" rx="3.8" ry="2.6" transform="rotate(-24 5 18)"/>
+      <ellipse cx="17" cy="15" rx="3.8" ry="2.6" transform="rotate(-24 17 15)"/>
+    </g>
+    <path class="off" d="M2 2l20 20"/>
   </svg>
 </button>
-<div id="choices" hidden>
-  <button id="story" class="control" type="button">Our story</button>
-  <button id="skip" class="control" type="button">Countdown</button>
-</div>
 <div id="end">
-  <button id="gift" class="control" type="button">A letter for you</button>
-  <button id="again" class="control" type="button">Replay</button>
+  <button id="gift" class="control" type="button" aria-label="Open letter">one last thing</button>
 </div>
 <!-- Music: "Moonlight" by Scott Buckley, CC BY 4.0, shortened. See credits.txt -->
 <div id="letter" role="dialog" aria-modal="true" aria-label="Letter" tabindex="-1" hidden></div>
@@ -207,14 +206,18 @@ const COLORS = {
 const LETTER = ['Thank you for every moment of this year.', 'I don’t know what 2027 will bring, but I know who I want beside me.'];
 const SIGN = 'Yours, Alex ❤️';
 const HUSH = 1; // секунда тишины перед взрывом сердца
-const MELT = 7.5;
+const MELT = 9;
+const RIDE = 'In every lifetime, I’d take that same taxi.';
+const MEMORY = 'Of all the little moments since then, one still makes me smile.';
+const REQUEST = 'You asked me to write your name in the snow.';
 const SCENES = [
   { shape: 'taxi', text: 'Hania, remember that taxi?', tint: [.13, .04, .18] },
   { shape: 'taxi', text: 'That’s where our story began.', time: 4.7, tint: [.12, .05, .08] },
-  { shape: 'galaxy', text: 'And remember when you asked me to write your name in the snow?', time: 6.8, tint: [.09, .05, .24] },
+  { shape: 'infinity', text: RIDE, time: 7.5, tint: [.17, .05, .2] },
+  { shape: 'galaxy', text: MEMORY, time: 7.5, tint: [.09, .05, .24] },
   {
-    shape: 'snow', time: 16.2, tint: [.08, .09, .2],
-    text: [[5, 'I did.'], [MELT, 'But snow melts…'], [12, 'I wanted it to stay.']],
+    shape: 'snow', time: MELT + 8, tint: [.08, .09, .2],
+    text: [[1, REQUEST], [5.9, 'I did.'], [MELT, 'But snow melts…'], [MELT + 4.3, 'I wanted it to stay.']],
   },
   { shape: 'heart', text: 'Hold my heart.', hold: true, time: 10, tint: [.24, .045, .13] },
   {
@@ -227,7 +230,7 @@ const SCENES = [
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('gl'), line = $('line'), hint = $('hint');
-const music = $('music'), end = $('end'), letter = $('letter'), gift = $('gift'), again = $('again');
+const music = $('music'), end = $('end'), letter = $('letter'), gift = $('gift');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(screen.width, screen.height) < 700;
 const COUNT = small ? 9000 : 16000;
@@ -235,7 +238,7 @@ const SNOW = small ? 120 : 200, STARS = small ? 260 : 480, SPARKS = 150;
 const CAM = 6;         // расстояние до камеры
 const MIN_HALF = 1.4;  // половина короткой стороны экрана в единицах сцены
 const FINALE = SCENES.length - 1;
-const KIND = { sky: 0, heart: 1, word: 2, galaxy: 3, snow: 4, taxi: 5 };
+const KIND = { sky: 0, heart: 1, word: 2, galaxy: 3, snow: 4, taxi: 5, infinity: 6 };
 const isWord = (s) => s.kind === KIND.word;
 
 let clockShift = 0;
@@ -243,7 +246,7 @@ const clock = () => Date.now() + clockShift;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const rand = Math.random;
 
-const sound = $('sound'), choices = $('choices'), star = $('star');
+const sound = $('sound'), star = $('star');
 for (const text of [...LETTER, SIGN]) {
   letter.append(Object.assign(document.createElement('p'), { textContent: text }));
 }
@@ -409,7 +412,14 @@ function makeSnow() {
   });
 }
 
+// Положение вдоль восьмёрки, угол и расстояние до её оси, оттенок.
+const makeInfinity = () => points(i => [
+  rand(), rand() * Math.PI * 2, i % 7 ? .066 * Math.sqrt(rand()) : .09 + rand() * .11,
+  clamp(.48 + gauss() * .82, -.4, 1),
+]);
+
 const shapes = {
+  infinity: { kind: KIND.infinity, data: makeInfinity() },
   sky: { kind: KIND.sky, data: makeSky() },
   heart: { kind: KIND.heart, data: makeHeart() },
   galaxy: { kind: KIND.galaxy, data: makeGalaxy() },
@@ -498,7 +508,7 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
     size = (.013 + .016 * z2) * scale.x;
     float frost = .36 + .22 * sin(uTime * 1.8 + aR.x * 33.);
     alpha = trace * (1. - fade) * (frost + 2.2 * (1. - trace));
-  } else { // такси
+  } else if (kind < 5.5) { // такси
     float trail = step(.36, q.z);
     float drift = uMotion * trail * fract(q.z + uTime * .5);
     q.z += drift * .35;
@@ -507,6 +517,16 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
     alpha = (.59 + .34 * sin(uTime * (1. + aR.w) + aR.x * 22.)) * (1. - .62 * trail);
     alpha *= 1. - .38 * smoothstep(.45, 1.8, p.z);
     alpha *= 1. - .46 * step(.04, p.y) * step(p.z, -.16) * step(p.y, .46);
+  } else { // два световых следа встречаются в центре восьмёрки
+    float u = p.x + age * .035 * uMotion;
+    float t = u * 6.28319;
+    float s = sin(t), c = cos(t), d = 1. + s * s;
+    float w = p.y + t * 3.;
+    vec3 n = vec3(cos(w) * .6, cos(w) * .8, sin(w)) * p.z;
+    q = uRot * ((vec3(1.18 * c / d, 1.38 * s * c / d, .22 * s) + n) * scale);
+    float run = pow(fract(2. * u - age * .33 * uMotion), 6.);
+    size = .015 + .02 * z2 + .01 * run;
+    alpha = .31 + .82 * run;
   }
   q.y += lift;
   return q;
@@ -761,7 +781,7 @@ function metrics(s) {
     const up = Math.max(lift * .9, k * s.ratio * .5);
     return { scale: [k, k, k], lift: up, bottom: up - k * s.ratio };
   }
-  const low = s.kind === KIND.galaxy ? .94 : 1.02;
+  const low = s.kind === KIND.infinity ? .64 : s.kind === KIND.galaxy ? .94 : 1.02;
   return { scale: [fit, fit, fit], lift, bottom: lift - low * fit };
 }
 
@@ -860,8 +880,6 @@ function go(next, power = 1.1) {
     prog = 1;
     stage.setAttribute('aria-label', 'Watch the sky');
   } else stage.setAttribute('aria-label', SCENES[next].hold ? 'Press and hold' : 'Continue');
-  choices.hidden = true;
-  stage.classList.remove('late');
   textOn = holding = false;
   textStep = 0;
   charge = held = hush = 0;
@@ -904,7 +922,7 @@ function direct(dt) {
   ageFrom += dt;
   if (prog < 1) prog = Math.min(1, prog + dt / dur);
   const lines = linesOf(scene);
-  const first = lines[0][0] || (!index ? 1.25 : scene.hold ? 1.6 : to === shapes.galaxy ? 1.3 : .65);
+  const first = lines[0][0] || (!index ? 1.25 : scene.hold ? 1.6 : to === shapes.galaxy || to === shapes.infinity ? 1.3 : .65);
   if (!textOn && age >= first) {
     textOn = true;
     showLine(scene);
@@ -915,13 +933,7 @@ function direct(dt) {
     if (age >= nextLine[0]) { textStep++; showLine(scene); }
   }
   if (index === 0) {
-    const left = MIDNIGHT - clock();
-    const late = left > 0 && left <= 60000;
-    if ((!choices.hidden) !== late) {
-      choices.hidden = !late;
-      stage.classList.toggle('late', late);
-    }
-    if (age > 2.45 && !hint.classList.contains('on')) setHint('Tap to begin');
+    if (age > 2.8 && !hint.classList.contains('on')) setHint('tap');
     return;
   }
   if (hush) holdBreath(dt);
@@ -929,7 +941,7 @@ function direct(dt) {
     if (holding) held += dt;
     charge = clamp(charge + (holding && held > .15 ? dt / 2.45 : -dt / 1.2), 0, 1);
     if (textOn) {
-      const msg = charge >= 1 ? 'Now let go' : holding && held > .15 ? 'Keep holding' : 'Press and hold';
+      const msg = charge >= 1 ? 'now let go' : holding && held > .15 ? 'keep holding' : 'press and hold';
       if (!hint.classList.contains('on') || hint.firstElementChild.textContent !== msg) setHint(msg);
     }
     if ((charge >= 1 && held > 5.5) || (!holding && age > scene.time)) release();
@@ -997,7 +1009,7 @@ function launch(x, y, delay = .75) {
 
 function finale(dt) {
   if (textOn) updateClock();
-  if (age >= (celebrated ? 3.4 : 1.25)) end.classList.add('on');
+  if (age >= (celebrated ? 5.5 : 1.25)) end.classList.add('on');
   if (!celebrated || !letter.hidden) return;
   nextFire -= dt;
   barrage = Math.max(0, barrage - dt);
@@ -1264,7 +1276,7 @@ function closeLetter() {
   letter.hidden = true;
   document.body.classList.remove('reading');
   stage.inert = end.inert = sound.inert = false;
-  gift.textContent = 'Read again';
+  gift.textContent = '♡';
   gift.focus({ preventScroll: true });
   if (gl) updateClock();
 }
@@ -1273,27 +1285,6 @@ closeButton.addEventListener('click', closeLetter);
 letter.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLetter();
   if (e.key === 'Tab') { e.preventDefault(); closeButton.focus(); }
-});
-$('story').addEventListener('click', () => {
-  stage.focus({ preventScroll: true });
-  tap(0, 0);
-});
-$('skip').addEventListener('click', () => {
-  startMusic();
-  wakeAudio();
-  stage.focus({ preventScroll: true });
-  go(FINALE);
-});
-again.addEventListener('click', () => {
-  gift.textContent = 'A letter for you';
-  wakeAudio();
-  music.currentTime = 0;
-  startMusic();
-  bursts = [];
-  nextFire = barrage = 0;
-  celebrated = false;
-  stage.focus({ preventScroll: true });
-  go(0);
 });
 
 // ─── Музыка: Safari разрешает звук только из обработчика касания ─
@@ -1408,11 +1399,10 @@ try {
   stage.removeAttribute('role');
   stage.removeAttribute('aria-label');
   for (const phrase of ['Hania, remember that taxi?', 'That’s where our story began.',
-    'You asked me to write your name in the snow. I did.', 'But snow melts…',
+    RIDE, MEMORY, REQUEST + ' I did.', 'But snow melts…',
     'So I wrote it again. This time, in the stars.', NAME, LOVE]) {
     plain.append(Object.assign(document.createElement(phrase === NAME ? 'strong' : 'em'), { textContent: phrase }));
   }
-  again.hidden = true;
   end.classList.add('on');
 }
 </script>
