@@ -12,12 +12,12 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff6fa8' d='M12 21S2 14.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6.500-10 13-10 13z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/dancing-script-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/lora-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dancing-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face {
-    font-family: Lora;
-    src: url("fonts/lora-latin-500-normal.woff2") format("woff2");
-    font-weight: 500;
+    font-family: "Dancing Script";
+    src: url("fonts/dancing-script-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
     font-display: swap;
   }
   @font-face {
@@ -34,9 +34,9 @@
     overscroll-behavior: none;
     background: #0a0614;
     color: #ffe9d6;
-    font-family: Lora, Georgia, serif;
-    font-weight: 500;
     --script: "Dancing Script", "Snell Roundhand", cursive;
+    font-family: var(--script);
+    font-weight: 400;
     -webkit-text-size-adjust: 100%;
   }
   #stage {
@@ -65,13 +65,13 @@
   #line, #hint { position: absolute; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none; }
   #line {
     padding: 0 24px;
-    font-size: clamp(20px, min(6.25vw, 7vh), 39px);
-    line-height: 1.36;
+    font-size: clamp(26px, min(8.2vw, 8.2vh), 50px);
+    line-height: 1.27;
     text-wrap: balance;
-    color: #ffe3c4;
-    text-shadow: 0 1px 4px #160720, 0 0 22px #ff92ba85;
+    color: rgba(255, 235, 218, .88);
+    text-shadow: 0 0 12px #ffb4c47d, 0 0 32px #ff86b360;
   }
-  #line.big { font-size: clamp(31px, min(9vw, 9vh), 60px); }
+  #line.big { font-size: clamp(36px, min(11.3vw, 11vh), 74px); }
   #line .w {
     display: inline-block;
     opacity: 0;
@@ -88,20 +88,20 @@
   }
   .countdown {
     display: grid; justify-items: center; gap: .32em;
-    font-size: clamp(17px, min(5vw, 4.6vh), 25px);
-    color: #ffd5df; line-height: 1.25;
+    font-size: clamp(24px, min(7.6vw, 6.8vh), 43px);
+    color: #ffe6e6df; line-height: 1.18;
     text-shadow: 0 1px 5px #0b0819, 0 0 18px #ff93bd66;
   }
   .clock {
-    display: flex; font-size: 1.62em; font-variant-numeric: lining-nums tabular-nums;
-    color: #ffeacb;
+    display: flex; font-size: 1.35em; font-variant-numeric: lining-nums tabular-nums;
+    color: #ffeacbe8;
   }
-  .clock span { width: .68em; }
-  .clock .sep { width: .38em; opacity: .75; }
+  .clock span { width: .56em; }
+  .clock .sep { width: .3em; opacity: .75; }
   #line .countdown { animation: rise 1.3s ease both; }
   #hint, .control {
     font-family: var(--script);
-    font-weight: 700;
+    font-weight: 400;
     font-size: clamp(23px, 6.9vw, 27px);
     color: #ffd9e6;
     text-shadow: 0 0 16px rgba(255, 110, 170, .9);
@@ -112,7 +112,6 @@
   }
   #hint.on { opacity: 1; }
   #hint span { display: inline-block; }
-  #hint:not(.start) { font: 500 clamp(17px, 4.8vw, 21px)/1.4 Lora, Georgia, serif; }
   #hint.start span, #gift { animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .38; } }
   button { cursor: pointer; touch-action: manipulation; }
@@ -142,26 +141,21 @@
     display: grid;
     align-content: safe center;
     justify-items: center;
-    gap: 1em;
+    gap: .8em;
     padding: calc(env(safe-area-inset-top, 0px) + 58px) 24px calc(env(safe-area-inset-bottom, 0px) + 44px);
     overflow-y: auto;
     text-align: center;
-    font-size: clamp(18px, min(5.4vw, 4vh), 29px);
-    line-height: 1.52;
-    color: #ffe9d2;
+    font-size: clamp(23px, min(7vw, 6.7vh), 38px);
+    line-height: 1.37;
+    color: #ffebdce8;
     text-shadow: 0 1px 5px #0b0614, 0 0 16px #0b0614, 0 0 26px #ff82af42;
     outline: none;
     transition: opacity .9s ease;
   }
   #letter[hidden] { display: none; }
-  #letter p { margin: 0; max-width: 19em; text-wrap: balance; animation: rise 1.25s ease .4s both; }
+  #letter p { margin: 0; max-width: 16em; text-wrap: balance; animation: rise 1.25s ease .4s both; }
   #letter p:nth-child(2) { animation-delay: 1.5s; }
-  #letter p:last-of-type { font: 700 1.42em/1.32 var(--script); color: #ffb1d0; animation-delay: 2.6s; }
-  #letter .countdown { margin-top: clamp(12px, 4vh, 42px); }
-  #letter .countdown::before {
-    content: "✦"; font-size: .8em; color: #ffdda8; margin-bottom: .65em;
-    text-shadow: 0 0 8px #ffb793, 0 0 20px #ff93bd;
-  }
+  #letter p:last-of-type { font-size: 1.1em; color: #ffb1d0e8; animation-delay: 2.6s; }
   @keyframes rise { from { opacity: 0; transform: translateY(.5em); } }
   #closeLetter { font-size: 24px; line-height: 1; padding: 0; }
   .reading #end, .reading #sound, .reading #line, .reading #plain { visibility: hidden; }
@@ -178,15 +172,12 @@
   .no-gl canvas, .no-gl #line, .no-gl #hint { display: none; }
   @media (max-height: 480px) {
     .countdown { display: flex; justify-content: center; align-items: center; gap: .7em; }
-    #letter { font-size: clamp(16px, 4.6vh, 19px); gap: .52em; padding-block: 24px; }
-    #letter p { max-width: min(27em, 78vw); }
-    #letter .countdown { margin-top: 4px; }
-    #letter .countdown::before { display: none; }
+    #letter { font-size: clamp(20px, 6.3vh, 26px); gap: .52em; padding-block: 24px; }
+    #letter p { max-width: min(21em, 78vw); }
     #hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 3vh); }
     #end { bottom: max(2px,env(safe-area-inset-bottom, 0px)); }
     #hint, #gift { font-size: 21px; }
-    #line.final { font-size: clamp(20px, 6.5vh, 30px); }
-    #line { font-size: clamp(18px, 6vh, 27px); }
+    #line { font-size: clamp(22px, 7.5vh, 34px); }
   }
   @media (prefers-reduced-motion: reduce) {
     #hint.start span, #gift, #letter p, #line .countdown { animation: none; }
@@ -235,26 +226,24 @@ const COLORS = {
 const LETTER = ['Thank you for every moment of this year.', 'I don’t know what 2027 will bring, but I know who I want beside me.'];
 const SIGN = 'Yours, Alex ❤️';
 const HUSH = 1; // секунда тишины перед взрывом сердца
-const MELT = 9;
+const MELT = 12;
 const RIDE = 'I’d find you in every life.';
-const MEMORY = 'A sky full of memories…';
-const REQUEST = 'You had one little wish.';
+const MEMORY = 'And that little wish…';
 const SCENES = [
-  { shape: 'taxi', text: 'Hania, remember that taxi?', tint: [.13, .04, .18] },
-  { shape: 'taxi', text: 'That’s where we met.', time: 4.2, tint: [.12, .05, .08] },
+  { shape: 'taxi', text: 'Hania…', tint: [.13, .04, .18] },
+  { shape: 'taxi', text: 'Remember our first hello?', time: 4.8, tint: [.12, .05, .08] },
   { shape: 'infinity', text: RIDE, time: 6.7, tint: [.17, .05, .2] },
-  { shape: 'galaxy', text: [[1.3, MEMORY], [5, 'One still makes me smile.']], time: 8.8, tint: [.09, .05, .24] },
+  { shape: 'galaxy', text: [[2.1, MEMORY]], time: 6.4, tint: [.09, .05, .24] },
   {
-    shape: 'snow', time: MELT + 8, tint: [.08, .09, .2],
-    text: [[.55, REQUEST], [3.5, 'Your name in the snow.'], [6.55, 'So I wrote it.'],
-      [MELT, 'But snow melts…'], [MELT + 4.3, 'I wanted it to last.']],
+    shape: 'snow', time: MELT + 7, tint: [.065, .105, .22],
+    text: [[MELT + 1.7, 'I wanted it to last.']],
   },
   { shape: 'heart', text: 'Hold my heart.', hold: true, time: 10, tint: [.24, .045, .13] },
   {
     shape: 'name', write: 1, time: 19.5, tint: [.23, .055, .15],
-    text: [[.85, 'I wrote it again…'], [7, 'This time, in the stars.'], [11.7, LOVE, 'big']],
+    text: [[.85, 'So I tried again…'], [7, 'A little higher this time.'], [11.7, LOVE, 'big']],
   },
-  { shape: 'name', finale: true, tint: [.12, .045, .16] },
+  { shape: 'new', finale: true, tint: [.12, .045, .16] },
 ];
 // ─────────────────────────────────────────────────────────────
 
@@ -390,7 +379,6 @@ function makeTaxi() {
   const bumper = sampleStroke('M135 64 Q115 73 0 71 M131 87 Q80 86 72 80 H0');
   const badge = sampleStroke('M0 55 C-29 37 -10 23 0 35 C10 23 29 37 0 55');
   const sign = sampleStroke('M-61 -71 L-54 -110 Q-53 -114 -47 -114 H47 Q53 -114 54 -110 L61 -71');
-  const taxi = sampleStroke('M-43 -104 H-24 M-33.5 -104 V-81 M-20 -81 L-11 -104 L-2 -81 M-17 -89 H-5 M5 -104 L22 -81 M22 -104 L5 -81 M35 -104 V-81');
   return points(() => {
     const side = rand() < .5 ? -1 : 1, u = rand(), t = rand();
     let stroke, z = 0, tone = .78, width = 1.5, mirrorX = side;
@@ -410,7 +398,11 @@ function makeTaxi() {
     else if (u < .69) { stroke = bumper; z = .21; tone = -.41; }
     else if (u < .74) { stroke = badge; z = .25; tone = .24; mirrorX = 1; }
     else if (u < .84) { stroke = sign; z = -.19; tone = .84; mirrorX = 1; }
-    else if (u < .96) { stroke = taxi; z = -.18; tone = 1.43; mirrorX = 1; width = 1; }
+    else if (u < .96) {
+      const col = Math.floor(rand() * 7);
+      return [(13 * (col - 3) + (rand() - .5) * 10) / 128,
+        (98 - (col % 2) * 12 + (rand() - .5) * 10) / 128, -.18, 1.16];
+    }
     else {
       // Два расходящихся следа света на дороге.
       return [side * (.83 + gauss() * .12), -.84 + gauss() * .04, .15 + t * 1.46, .09];
@@ -422,8 +414,8 @@ function makeTaxi() {
   });
 }
 
-function makeSnow() {
-  const strokes = [
+// Палец и снежинки следуют одному пути. Паузы между штрихами — отрыв руки.
+const strokes = [
     'M26 105 C-5 93 49 20 114 34 C95 49 86 118 52 185',
     'M94 190 C148 206 144 40 205 29 C183 39 153 165 174 173 Q186 178 210 143',
     'M36 130 Q93 99 187 99',
@@ -431,15 +423,51 @@ function makeSnow() {
     'M321 100 L300 172 C331 121 398 43 364 134 C337 214 413 147 426 105',
     'M426 101 Q382 229 471 127',
     'M530 104 C513 73 453 122 463 164 C474 199 526 116 538 93 Q500 223 603 122'
-  ].map(sampleStroke);
+].map(sampleStroke);
+const penTimes = [2.35, 3.37, 4.5, 5.13, 6.27, 7.27, 7.95, 9.11];
+const dotTime = 9.63;
+const penGap = .14;
+function penPoint(i, t) {
+  const p = strokes[i](clamp(t, 0, .99999));
+  return [(p.x - 310) / 300, (109 - p.y) / 300];
+}
+function tracePoint(t) {
+  const last = strokes.length - 1;
+  let i = 0;
+  while (i < last && t >= penTimes[i + 1]) i++;
+  const end = penTimes[i + 1] - penGap;
+  if (t <= end) return [...penPoint(i, (t - penTimes[i]) / (end - penTimes[i])), 0];
+  const a = penPoint(i, 1);
+  const b = i === last ? [.405, .19] : penPoint(i + 1, 0);
+  const k = ease(t, end, i === last ? dotTime : penTimes[i + 1]);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.sin(Math.PI * k)];
+}
+function makeSnow() {
   return points(() => {
-    const t = rand() * strokes.length;
-    const p = strokes[Math.floor(t)](t % 1);
-    const dust = rand() < .1 ? .14 : .041;
-    const x = (p.x - 310) / 300;
-    const y = (109 - p.y) / 300;
-    return [x + gauss() * dust, y + gauss() * dust, t / strokes.length, 4];
+    const i = Math.floor(rand() * strokes.length), u = rand();
+    const [x,y] = penPoint(i, u);
+    const stamp = penTimes[i] + (penTimes[i + 1] - penGap - penTimes[i]) * u;
+    const dust = rand() < .12 ? .16 : .046;
+    return [x + gauss() * dust, y + gauss() * dust, stamp, 4];
   });
+}
+
+// Звёздный силуэт правой руки. Ноль координат — кончик указательного пальца.
+function handCloud() {
+  const contour = sampleStroke(
+    'M15 226 C19 186 14 179 -2 156 L-34 114 C-46 99 -39 89 -28 96 L-7 115 ' +
+    'Q-2 110 -7 77 L-9 18 Q-10 0 0 0 Q9 0 10 16 L16 74 ' +
+    'Q20 60 35 69 L43 78 Q56 75 64 90 Q80 90 84 108 ' +
+    'Q97 121 93 146 C89 174 70 177 75 229');
+  const folds = sampleStroke('M16 74 Q20 91 19 104 M43 78 Q47 92 45 108 M64 90 Q71 101 70 117 M-7 115 Q-2 123 4 125 M-6 42 Q2 40 11 42');
+  const data = new Float32Array(2600 * 4);
+  for (let i = 0; i < data.length; i += 4) {
+    const edge = rand() < .82;
+    const p = (edge ? contour : folds)(rand());
+    const dust = rand() < .32 ? 14 : 3;
+    data.set([p.x + gauss() * dust, p.y + gauss() * dust, rand(), edge ? 1 : .48], i);
+  }
+  return data;
 }
 
 // Положение вдоль восьмёрки, угол и расстояние до её оси, оттенок.
@@ -528,10 +556,12 @@ vec3 place(vec4 p, float kind, vec3 scale, float lift, float age, out float size
     size = .015 + .028 * z2 * aR.w;
     alpha = .6 + .3 * sin(uTime * (.8 + aR.x * 2.) + aR.y * 40.);
   } else if (kind < 4.5) { // серебряные штрихи и снежная пыль
-    float trace = smoothstep(0., .38, age - 1.45 - p.z * 3.28);
+    float elapsed = age - p.z;
+    float trace = smoothstep(-.035, .085, elapsed);
     float fade = smoothstep(0., 2.65, age - ${MELT.toFixed(1)} - aR.y * 1.42);
     float grain = aR.w - .5;
     q = vec3(p.x, p.y * .86 + p.x * .052, -p.y * .93 + grain * .032);
+    q.xy += vec2(aR.x - .5, aR.y) * .095 * uMotion * exp(-max(0., elapsed) * 6.);
     q.y -= fade * fade * (.11 + .21 * aR.x) * uMotion;
     q.x += fade * grain * .26 * uMotion;
     q *= scale;
@@ -626,14 +656,36 @@ void main() {
   gl_FragColor = vec4(vCol * (a * a * (1. + a)) * vA, 1.);
 }`;
 
+const HAND_VS = `
+precision highp float;
+attribute vec4 aS;
+uniform vec2 uTip, uUnit;
+uniform float uTime, uAngle, uDpr, uFade;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float c = cos(uAngle), s = sin(uAngle);
+  vec2 p = mat2(c,-s,s,c) * aS.xy;
+  float flex = smoothstep(18., 145., aS.y);
+  p.x += flex * 6. * sin(uTime * 2.);
+  p += (1. - uFade) * vec2((aS.z - .3) * 180., 80. + aS.z * 90.);
+  gl_Position = vec4(uTip + p * uUnit, 0., 1.);
+  gl_PointSize = (1.6 + 2.8 * aS.z) * uDpr;
+  vCol = mix(vec3(1.,.81,.68), vec3(.78,.66,1.), flex);
+  float light = .58 + .3 * sin(aS.z * 50. + uTime * 2.8);
+  vA = uFade * light * aS.w * (1. - smoothstep(30., 196., aS.y));
+}`;
+
 // Снег и дальние звёзды
 const SNOW_VS = `
 precision highp float;
 attribute vec4 aS;
-uniform float uTime, uDpr, uAspect, uStars;
+uniform float uTime, uDpr, uAspect, uStars, uWinter;
 varying vec3 vCol;
-varying float vA;
+varying float vA, vFlake, vSpin;
 void main() {
+  vFlake = 0.;
+  vSpin = 0.;
   if (uStars > .5) {
     gl_Position = vec4(aS.xy * 2. - 1., 0., 1.);
     float big = aS.z * aS.z * aS.z;
@@ -647,9 +699,31 @@ void main() {
   float x = fract(aS.x + uTime * .006) * 2.2 - 1.1;
   x += sin(uTime * (.3 + aS.w * .5) + aS.w * 30.) * mix(.015, .05, near) / uAspect;
   gl_Position = vec4(x, y, 0., 1.);
-  gl_PointSize = mix(2.2, 11., near) * uDpr;
-  vCol = vec3(1., .93, .96);
-  vA = mix(.5, .2, near);
+  vFlake = uWinter * smoothstep(.68, .96, near);
+  vSpin = aS.w * 6.28 + uTime * (aS.x - .5);
+  gl_PointSize = mix(2.2, 11., near) * uDpr * (1. + uWinter * .72);
+  vCol = mix(vec3(1., .93, .96), vec3(.78, .91, 1.), uWinter);
+  vA = mix(.5, .2, near) + uWinter * .21;
+  vA *= 1. - .42 * uWinter * (1. - smoothstep(.08, .33, abs(y - .14)));
+}`;
+
+const SNOW_FS = `
+precision mediump float;
+varying vec3 vCol;
+varying float vA, vFlake, vSpin;
+void main() {
+  vec2 p = gl_PointCoord * 2. - 1.;
+  float r = length(p);
+  float a = max(0., 1. - r);
+  float glow = a * a * (1. + a);
+  if (vFlake > .01) {
+    float theta = mod(atan(p.y, p.x + .0001) + vSpin + .5236, 1.0472) - .5236;
+    vec2 arm = r * vec2(cos(theta), abs(sin(theta)));
+    float fork = max(abs(arm.x - arm.y - .49) * .71, arm.y - .16);
+    float ice = (1. - smoothstep(.015, .095, min(arm.y, fork))) * (1. - smoothstep(.78, 1., r));
+    glow = mix(glow, ice + glow * .38, vFlake);
+  }
+  gl_FragColor = vec4(vCol * vA * glow, 1.);
 }`;
 
 // Салют: сначала взлёт (возраст меньше нуля), потом взрыв
@@ -709,7 +783,8 @@ void main() {
 
 // ─── WebGL ───────────────────────────────────────────────────
 const quads = (n) => Float32Array.from({ length: n * 4 }, rand);
-const seeds = quads(COUNT), snowSeeds = quads(SNOW), starSeeds = quads(STARS);
+const seeds = quads(COUNT), snowSeeds = quads(SNOW * 3), starSeeds = quads(STARS);
+const handSeeds = handCloud();
 const sparkSeeds = new Float32Array(SPARKS * 4);
 for (let i = 0; i < SPARKS; i++) {
   const u = rand() * 2 - 1, a = rand() * 6.283, q = Math.sqrt(1 - u * u);
@@ -718,7 +793,7 @@ for (let i = 0; i < SPARKS; i++) {
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const PALETTE = ['violet', 'rose', 'pink', 'gold', 'cream', 'leaf'].map((k) => rgb(COLORS[k]));
 
-let gl, main, snow, fire, bg, bufs, maxPoint = 64;
+let gl, main, snow, hand, fire, bg, bufs, maxPoint = 64;
 
 function program(vs, fs) {
   const p = gl.createProgram();
@@ -766,12 +841,13 @@ function initGL() {
   });
   if (!gl) throw new Error('WebGL недоступен');
   main = program(VS, FS);
-  snow = program(SNOW_VS, FS);
+  snow = program(SNOW_VS, SNOW_FS);
+  hand = program(HAND_VS, FS);
   fire = program(FIRE_VS, FS);
   bg = program(BG_VS, BG_FS);
   uploadShapes();
   bufs = {
-    seeds: buffer(seeds), snow: buffer(snowSeeds), stars: buffer(starSeeds), sparks: buffer(sparkSeeds),
+    seeds: buffer(seeds), snow: buffer(snowSeeds), hand: buffer(handSeeds), stars: buffer(starSeeds), sparks: buffer(sparkSeeds),
     quad: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])),
   };
   maxPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
@@ -825,15 +901,40 @@ function ease(t, a, b) {
   const x = clamp((t - a) / (b - a), 0, 1);
   return x * x * (3 - 2 * x);
 }
+function penPosition(t) {
+  const [x,y,up] = tracePoint(t);
+  const k = metrics(shapes.snow).scale[0], px = W / (2 * halfW);
+  const perspective = CAM / (CAM + .93 * y * k);
+  return {
+    x: W / 2 + x * k * perspective * px,
+    y: H / 2 - (lift + (y * .86 + x * .052) * k) * perspective * px - up * px * .04,
+    up,
+  };
+}
+function drawHand() {
+  const fade = ease(age, 1.45, penTimes[0]) * (1 - ease(age, dotTime + .1, dotTime + 1.05));
+  if (calm || !fade) return;
+  const tip = penPosition(age);
+  const unit = Math.min(W, H) / 455;
+  gl.useProgram(hand.p);
+  attr(hand.a.aS, bufs.hand, 4);
+  gl.uniform2f(hand.u.uTip, tip.x / W * 2 - 1, 1 - tip.y / H * 2);
+  gl.uniform2f(hand.u.uUnit, 2 * unit / W, -2 * unit / H);
+  gl.uniform1f(hand.u.uAngle, .62 - .58 * tip.x / W + .13 * tip.up);
+  gl.uniform1f(hand.u.uTime, age);
+  gl.uniform1f(hand.u.uDpr, dpr * Math.sqrt(unit));
+  gl.uniform1f(hand.u.uFade, fade);
+  gl.drawArrays(gl.POINTS, 0, handSeeds.length / 4);
+}
 function guideStar() {
   const t = to === shapes.snow ? age : -1;
   let x = W/2, y = H/2 - lift * W/(2 * halfW), a = 0, size = 1;
   if (t >= 0 || to === shapes.heart) {
     const p = t < 0 ? 1 : ease(t, MELT + 2, MELT + 5.8);
-    const px = metrics(shapes.snow).scale[0] * W / (2 * halfW);
-    x += .405 * px * (1 - p);
-    y -= .19 * px * (1 - p);
-    a = t < 0 ? 1 - ease(age,0,1.7) : ease(t,4.9,5.25);
+    const tip = penPosition(Math.max(t, calm ? dotTime : 0));
+    x += (tip.x - x) * (1 - p);
+    y += (tip.y - y) * (1 - p);
+    a = t < 0 ? 1 - ease(age,0,1.7) : ease(t, calm ? dotTime : 1.96, calm ? dotTime + .4 : penTimes[0]) * (1 - tip.up * .85);
     size = (.56 + .6 * p) * (1 + beatAt(beatPhase) * 4 * p);
   } else if (to === shapes.name) {
     const s = metrics(to), px = W/(2 * halfW);
@@ -905,7 +1006,6 @@ function go(next, power = 1.1) {
   dur = SCENES[next].write ? 6.4 : to === shapes.snow ? 1.85 : 2.5;
   if (from === to) prog = 1;
   if (next === FINALE) {
-    prog = 1;
     stage.setAttribute('aria-label', 'Watch the sky');
   } else stage.setAttribute('aria-label', SCENES[next].hold ? 'Press and hold' : 'Continue');
   textOn = holding = false;
@@ -945,7 +1045,7 @@ function direct(dt) {
   ageFrom += dt;
   if (prog < 1) prog = Math.min(1, prog + dt / dur);
   const lines = linesOf(scene);
-  const first = lines[0][0] || (!index ? 1.25 : scene.hold ? 1.6 : to === shapes.galaxy || to === shapes.infinity ? 1.3 : .65);
+  const first = lines[0][0] || (!index ? 1.25 : scene.hold || scene.finale ? 1.6 : to === shapes.infinity ? 1.3 : .65);
   if (!textOn && age >= first) {
     textOn = true;
     showLine(scene);
@@ -972,11 +1072,11 @@ function direct(dt) {
   else if (age >= scene.time) go(index + 1);
 }
 
-// Одни и те же часы под именем и в письме. Считаем от местной полуночи.
+// Отдельный финал с годом и часами. Под письмом отсчёт продолжается.
 const countdown = document.createElement('span');
 countdown.className = 'countdown';
 const caption = document.createElement('span');
-caption.textContent = 'Until midnight';
+caption.textContent = 'our year begins in';
 const digits = document.createElement('span');
 digits.className = 'clock';
 digits.setAttribute('role', 'timer');
@@ -987,19 +1087,15 @@ for (const c of '00:00:00') {
 }
 countdown.append(caption, digits);
 let lastSecond = null;
-function placeCountdown() {
-  if (!letter.hidden) letter.insertBefore(countdown, closeButton);
-  else if (!gl) $('plain').append(countdown);
-  else if (!celebrated) line.replaceChildren(countdown);
-  else countdown.remove();
-}
-
 function updateClock() {
   const left = Math.max(0, Math.ceil((MIDNIGHT - clock()) / 1000));
   if (left === lastSecond || celebrated) return;
   const live = lastSecond !== null;
   lastSecond = left;
-  if (!live) placeCountdown();
+  if (!live) {
+    if (gl) line.replaceChildren(countdown);
+    else $('plain').append(countdown);
+  }
   if (left > 0) {
     const two = n => String(n).padStart(2, '0');
     const text = [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map(two).join(':');
@@ -1018,11 +1114,6 @@ function updateClock() {
   digits.removeAttribute('role');
   digits.removeAttribute('aria-label');
   if (!gl) return;
-  from = to;
-  to = shapes.new;
-  ageFrom = age;
-  prog = 0;
-  dur = calm ? .45 : 2.3;
   line.classList.remove('on');
   line.replaceChildren(words(greeting));
   layoutLine();
@@ -1044,7 +1135,7 @@ function launch(x, y, delay = .75) {
 
 function finale(dt) {
   if (textOn) updateClock();
-  if (age >= (celebrated ? 5.5 : 1.25)) end.classList.add('on');
+  if (age >= 6) end.classList.add('on');
   if (!celebrated) return;
   nextFire -= dt;
   barrage = Math.max(0, barrage - dt);
@@ -1133,6 +1224,8 @@ function draw() {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(snow.p);
+  const winter = to === shapes.snow ? ease(age, .25, 2.2) * (1 - ease(age, MELT, MELT + 5)) : 0;
+  gl.uniform1f(snow.u.uWinter, winter);
   gl.uniform1f(snow.u.uTime, calm ? time * .4 : time);
   gl.uniform1f(snow.u.uDpr, dpr);
   gl.uniform1f(snow.u.uAspect, aspect);
@@ -1193,10 +1286,11 @@ function draw() {
     }
   }
 
+  if (to === shapes.snow) drawHand();
   gl.useProgram(snow.p);
   attr(snow.a.aS, bufs.snow, 4);
   gl.uniform1f(snow.u.uStars, 0);
-  gl.drawArrays(gl.POINTS, 0, SNOW);
+  gl.drawArrays(gl.POINTS, 0, SNOW + Math.round(winter * SNOW * 2));
 }
 
 // Если телефон не успевает, облегчаем картинку. Если это не ускорило кадры
@@ -1304,7 +1398,6 @@ for (const type of ['gesturestart', 'contextmenu', 'dragstart']) {
 }
 function openLetter() {
   letter.hidden = false;
-  placeCountdown();
   letter.scrollTop = 0;
   document.body.classList.add('reading');
   stage.inert = end.inert = sound.inert = true;
@@ -1313,7 +1406,6 @@ function openLetter() {
 function closeLetter() {
   if (letter.hidden) return;
   letter.hidden = true;
-  placeCountdown();
   document.body.classList.remove('reading');
   stage.inert = end.inert = sound.inert = false;
   gift.textContent = '♡';
