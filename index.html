@@ -1057,6 +1057,7 @@ for (const type of ['gesturestart', 'contextmenu', 'dragstart']) {
 }
 $('again').addEventListener('click', () => {
   music.currentTime = 0;
+  startMusic();
   bursts = [];
   celebrated = false;
   go(1);
@@ -1067,8 +1068,8 @@ let musicOn = false, musicOff = false;
 music.addEventListener('error', () => { musicOff = true; });
 music.src = MUSIC;
 
-function startMusic() {
-  if (musicOn || musicOff) return;
+function startMusic() { // проверяем сам плеер: iOS может остановить его без нас (звонок, другое приложение)
+  if (musicOff || !music.paused) return;
   musicOn = true;
   music.play().catch(() => { musicOn = false; });
 }
